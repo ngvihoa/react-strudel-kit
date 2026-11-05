@@ -59,6 +59,53 @@ export function Player() {
   starts audio. The shared engine/context remain available after unmount.
 - Built-in synths work without sample downloads; this kit does not load sample banks.
 
+### Output and readiness (0.2 prerelease API)
+
+`useStrudel()` also exposes:
+
+| Member | Meaning |
+| --- | --- |
+| `masterVolume`, `setMasterVolume(value, { rampMs })` | Shared output volume in 0–1; default ramp 50 ms, allowed 0–2000 ms |
+| `audioState` | Actual context state, or `uninitialized`; separate from operation `status` |
+| `interruptionCount` | Counts observed exits from running, including those followed by a quick resume |
+| `getAudioClock()` | Pull the context time in seconds, state and interruption count; `null` before initialization |
+| `prepareAssets(catalog, { signal })` | Fetch, decode and register named samples without starting sources or calling audio resume |
+
+Changing volume before Play does not initialize audio. Volume applies to held
+voices and orbit effects in the default Superdough output. Stop permanently
+retires that output; subsequent Play uses a fresh output so old voices cannot
+return when volume rises. Old sources can finish inaudibly. Direct custom audio
+outputs created outside Superdough are outside this contract.
+
+An observed interruption stops scheduling and cancels pending playback. It does
+not automatically resume when the context returns to running; request Play from
+a fresh gesture. A closed context requires reloading the page. `status` still
+describes the operation, not proof that audio can be heard (volume may be zero).
+
+```tsx
+import { useStrudel } from 'react-strudel-kit/react'
+
+export function AudioSettings() {
+  const { masterVolume, setMasterVolume, audioState } = useStrudel()
+  return (
+    <label>
+      Output volume ({audioState})
+      <input type="range" min="0" max="1" step="0.01" value={masterVolume}
+        onChange={event => setMasterVolume(Number(event.target.value))} />
+    </label>
+  )
+}
+```
+
+Asset entries use `{ id, url }`; await preparation before playing patterns that
+reference those sample IDs. IDs are immutable: use a new ID for another URL or
+asset version. The page-lifetime catalog supports at most 64 IDs and HTTP(S)
+assets up to 16 MiB of encoded bytes each. Failed requests can retry. Aborting
+cancels that caller's wait; shared preparation may finish and warm the cache.
+Preparation may create an AudioContext, but never calls resume or starts playback.
+It prepares decoded samples, not arbitrary custom worklets or device readiness.
+No automatic fade transition or crossfade is included.
+
 ## Typed composition
 
 ```ts

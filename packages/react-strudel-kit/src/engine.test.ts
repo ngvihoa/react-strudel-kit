@@ -69,7 +69,7 @@ describe('Strudel 1.3.0 adapter', () => {
 
     it('does not report audio readiness if the context remains suspended', async () => {
         vi.mocked(getAudioContext).mockReturnValueOnce({
-            state: 'suspended', resume: vi.fn(async () => {}),
+            state: 'suspended', resume: vi.fn(async () => {}), addEventListener: vi.fn(), removeEventListener: vi.fn(),
         } as unknown as AudioContext)
         await expect(unlockAudio()).rejects.toThrow('Browser audio is unavailable')
     })

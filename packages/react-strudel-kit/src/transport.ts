@@ -5,6 +5,7 @@ type Snapshot = Pick<UseStrudelResult, 'status' | 'error'>
 type Dependencies = {
     createEngine: () => Promise<Engine>
     unlockAudio: () => Promise<void>
+    isAudioRunning?: () => boolean
 }
 
 const idle: Snapshot = { status: 'idle', error: null }
@@ -96,12 +97,14 @@ export const createTransport = (dependencies: Dependencies) => {
                 await activeEngine.prepare(input)
                 if (!current()) return
                 stage = 'transport'
+                if (dependencies.isAudioRunning?.() === false) throw new Error('Audio was interrupted before playback started')
                 await activeEngine.start()
                 if (!current()) {
                     // A scheduler start may finish after Stop or unmount.
                     stopEngine()
                     return
                 }
+                if (dependencies.isAudioRunning?.() === false) throw new Error('Audio was interrupted during playback startup')
                 publish({ status: 'playing', error: null })
             } catch (cause) {
                 const cleanupError = stopEngine()

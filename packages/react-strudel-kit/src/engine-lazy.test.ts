@@ -6,7 +6,7 @@ const { release, runtimeReady, context, setAudioContext, initStrudel } = vi.hois
     const runtimeReady = new Promise<void>((resolve) => { release = resolve })
     return {
         release, runtimeReady,
-        context: { state: 'running', resume: vi.fn(async () => {}) },
+        context: { state: 'running', resume: vi.fn(async () => {}), addEventListener: vi.fn(), removeEventListener: vi.fn() },
         setAudioContext: vi.fn(),
         initStrudel: vi.fn(async () => ({ evaluate: vi.fn(), setPattern: vi.fn(), start: vi.fn(), stop: vi.fn(), state: {} })),
     }

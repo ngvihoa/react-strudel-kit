@@ -12,7 +12,12 @@ export const createMockWeb = () => {
     const start = vi.fn(async () => {})
     const hush = vi.fn()
     const repl = { evaluate, setPattern, start, stop: hush, state }
-    const audioContext = { state: 'running', resume: vi.fn(async () => {}) }
+    const audioContext = { state: 'running', currentTime: 0, destination: {}, resume: vi.fn(async () => {}), addEventListener: vi.fn(), removeEventListener: vi.fn() }
+    const createOutput = () => ({ output: { destinationGain: {
+        gain: { value: 1, setValueAtTime: vi.fn(), cancelScheduledValues: vi.fn(), linearRampToValueAtTime: vi.fn() },
+        disconnect: vi.fn(),
+    } } })
+    let controller = createOutput()
     // The lazy adapter resumes a native context before its runtime import settles.
     vi.stubGlobal('AudioContext', vi.fn(function () { return audioContext }))
     return {
@@ -22,5 +27,9 @@ export const createMockWeb = () => {
         initAudio: vi.fn(async () => {}),
         getAudioContext: vi.fn(() => audioContext),
         setAudioContext: vi.fn((context: AudioContext) => context),
+        getSuperdoughAudioController: vi.fn(() => controller),
+        setSuperdoughAudioController: vi.fn(() => { controller = createOutput() }),
+        loadBuffer: vi.fn(async () => ({})),
+        samples: vi.fn(async () => {}),
     }
 }

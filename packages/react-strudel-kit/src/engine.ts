@@ -1,5 +1,6 @@
 import { toStrudelCode } from './serializer.js'
 import type { StrudelInput } from './types.js'
+import { attachOutputRuntime, beginOutputGeneration, retireOutputGeneration, watchAudioContext } from './audio-output.js'
 
 type Web = typeof import('@strudel/web')
 let web: Web | undefined
@@ -11,6 +12,7 @@ const loadWeb = (): Promise<Web> => {
         // A first Play can arrive before the runtime chunk. Reuse the context
         // resumed in that gesture before Strudel constructs its scheduler.
         if (gestureContext) module.setAudioContext(gestureContext)
+        attachOutputRuntime(module)
         web = module
         return module
     }).catch((cause) => {
@@ -28,7 +30,8 @@ export type Engine = {
 }
 
 export const createEngine = async (): Promise<Engine> => {
-    const { initStrudel } = await loadWeb()
+    const { initStrudel, getAudioContext } = await loadWeb()
+    watchAudioContext(getAudioContext())
     const repl = await initStrudel()
 
     return {
@@ -44,8 +47,8 @@ export const createEngine = async (): Promise<Engine> => {
                 }
             }
         },
-        start: () => repl.start(),
-        stop: () => repl.stop(),
+        start: async () => { beginOutputGeneration(); await repl.start() },
+        stop: () => { try { repl.stop() } finally { retireOutputGeneration() } },
     }
 }
 
@@ -53,10 +56,19 @@ export const createEngine = async (): Promise<Engine> => {
 export const unlockAudio = async () => {
     // resume() must run before any import/await to preserve browser activation.
     const context = web ? web.getAudioContext() : (gestureContext ??= new AudioContext())
+    watchAudioContext(context)
     await context.resume()
     const { initAudio } = await loadWeb()
     await initAudio()
     if (context.state !== 'running') {
         throw new Error('Browser audio is unavailable. Try Play again from a user gesture.')
     }
+}
+
+/** Passive preparation may create a suspended context but never resumes or starts it. */
+export async function getPreparationRuntime() {
+    const module = await loadWeb()
+    const context = module.getAudioContext()
+    watchAudioContext(context)
+    return { module, context }
 }

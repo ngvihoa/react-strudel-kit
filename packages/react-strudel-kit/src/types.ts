@@ -720,4 +720,18 @@ export type UseStrudelResult = {
     /** Replace the running pattern without restarting. Does nothing while stopped. */
     readonly update: (input: StrudelInput) => Promise<void>
     readonly stop: () => void
+    /** Actual AudioContext state, independent of scheduler operation status. */
+    readonly audioState: AudioState
+    /** Increments when a running context leaves running, even if it resumes before React renders. */
+    readonly interruptionCount: number
+    readonly masterVolume: number
+    readonly setMasterVolume: (volume: number, options?: MasterVolumeOptions) => void
+    readonly getAudioClock: () => AudioClock | null
+    readonly prepareAssets: (assets: readonly AudioAsset[], options?: { signal?: AbortSignal }) => Promise<void>
 }
+
+export type AudioState = 'uninitialized' | 'running' | 'suspended' | 'interrupted' | 'closed'
+export type AudioClock = { readonly state: Exclude<AudioState, 'uninitialized'>; readonly currentTimeSeconds: number; readonly interruptionCount: number }
+export type MasterVolumeOptions = { readonly rampMs?: number }
+/** IDs are immutable: use a new ID for a different asset version/URL. */
+export type AudioAsset = { readonly id: string; readonly url: string }

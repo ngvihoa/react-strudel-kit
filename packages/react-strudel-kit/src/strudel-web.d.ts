@@ -20,6 +20,10 @@ declare module '@strudel/web' {
     export function setAudioContext(context: AudioContext): AudioContext
 
     export function initAudio(): Promise<void>
+    export function getSuperdoughAudioController(): { output: { destinationGain: GainNode } }
+    export function setSuperdoughAudioController(value: undefined): void
+    export function loadBuffer(url: string, context: AudioContext, label?: string): Promise<AudioBuffer>
+    export function samples(sampleMap: Record<string, string[]>): Promise<void>
 
     export function initStrudel(options?: {
         miniAllStrings?: boolean

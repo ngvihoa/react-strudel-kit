@@ -1,0 +1,55 @@
+import { getPreparationRuntime } from './engine.js'
+import type { AudioAsset } from './types.js'
+
+const assets = new Map<string, { url: string; ready: Promise<void> }>()
+const MAX_BYTES = 16 * 1024 * 1024
+
+function waitFor<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+    if (!signal) return promise
+    if (signal.aborted) return Promise.reject(signal.reason ?? new DOMException('Aborted', 'AbortError'))
+    return new Promise((resolve, reject) => {
+        const abort = () => reject(signal.reason ?? new DOMException('Aborted', 'AbortError'))
+        signal.addEventListener('abort', abort, { once: true })
+        promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort))
+    })
+}
+
+/** Fetch + decode + register a bounded, immutable sample catalog without autoplay.
+ * Aborting cancels the caller's wait; shared preparation may finish and warm the cache.
+ */
+export async function prepareAssets(catalog: readonly AudioAsset[], options: { signal?: AbortSignal } = {}) {
+    if (options.signal?.aborted) throw options.signal.reason ?? new DOMException('Aborted', 'AbortError')
+    if (catalog.length > 64) throw new RangeError('At most 64 assets per preparation')
+    const ids = new Set<string>()
+    for (const asset of catalog) {
+        if (!/^[a-zA-Z][\w-]{0,79}$/.test(asset.id) || ids.has(asset.id)) throw new Error('Invalid or duplicate asset ID')
+        ids.add(asset.id)
+        const url = new URL(asset.url, globalThis.location?.href)
+        if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Assets must use HTTP(S) URLs')
+        const existing = assets.get(asset.id)
+        if (existing && existing.url !== url.href) throw new Error('Asset ID is already bound to another URL')
+    }
+    if (assets.size + catalog.filter((asset) => !assets.has(asset.id)).length > 64) throw new RangeError('Asset cache holds at most 64 IDs')
+    await waitFor(Promise.all(catalog.map((asset) => {
+        const url = new URL(asset.url, globalThis.location?.href).href
+        const existing = assets.get(asset.id)
+        if (existing) return existing.ready
+        const ready = (async () => {
+            const response = await fetch(url)
+            if (!response.ok) throw new Error(`Asset ${asset.id}: HTTP ${response.status}`)
+            if (Number(response.headers.get('content-length')) > MAX_BYTES) throw new Error('Asset exceeds 16 MiB')
+            const bytes = await response.arrayBuffer()
+            if (bytes.byteLength > MAX_BYTES) throw new Error('Asset exceeds 16 MiB')
+            const { module, context } = await getPreparationRuntime()
+            // A fresh blob URL avoids the runtime's permanently cached failed URL promise.
+            const blob = URL.createObjectURL(new Blob([bytes]))
+            try {
+                await module.loadBuffer(blob, context, asset.id)
+                await module.samples({ [asset.id]: [blob] })
+            } catch (cause) { URL.revokeObjectURL(blob); throw cause }
+            // Successful blob URLs belong to this bounded page-lifetime catalog.
+        })().catch((cause: unknown) => { assets.delete(asset.id); throw cause })
+        assets.set(asset.id, { url, ready })
+        return ready
+    })), options.signal)
+}

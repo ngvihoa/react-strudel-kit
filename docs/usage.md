@@ -47,6 +47,34 @@ import type { StrudelInput, UseStrudelResult } from 'react-strudel-kit'
 | `stop(): void` | Stop playback, invalidate pending Play requests, and clear the current error |
 | `status` | `idle`, `playing`, or `error` |
 | `error` | `StrudelError` or `null` |
+| `masterVolume`, `setMasterVolume(value, { rampMs })` | Output gain 0–1, optional linear ramp 0–2000 ms (default 50); independent of patterns |
+| `audioState`, `interruptionCount` | Actual context state and monotonic count of observed exits from running |
+| `getAudioClock()` | Current context time in seconds, state and interruption count; null before context initialization |
+| `prepareAssets(catalog, { signal })` | Await fetch/decode/registration for immutable `{ id, url }` HTTP(S) sample entries; no autoplay/resume |
+
+The output/state/readiness additions are the **0.2 prerelease API**. Stop now
+permanently retires the previous default Superdough output, including its orbit
+effects; later Play creates another output in the same realtime context. This
+does not stop custom audio created outside that controller. Retired sources can
+finish inaudibly, rather than being made audible by a subsequent volume change.
+Volume can be set before initialization without creating a context, persists
+across Play/Stop and final-consumer cleanup, and is not part of a saved pattern.
+
+Context interruption cancels pending/running operations, including a pending
+preparation after the context was running. Returning to running does not restart
+the old scheduler. Compare `interruptionCount` with the count at the current
+Play request so a rapid suspend/resume is not lost between React renders. A
+closed context is retained as closed and requires a page reload. Do not treat
+visibility alone, operation status, or cached analyser frames as audio liveness.
+
+Asset preparation supports up to 64 IDs in a page-lifetime catalog, 16 MiB of
+encoded bytes per asset, deduplicated requests and retry after fetch/decode
+failure. An ID cannot be rebound to a different URL. Abort cancels only the
+caller wait; shared fetch/decode can complete and cache the asset. Preparation
+may construct a context but does not resume it or schedule sources. Await this
+API before playing named samples; it does not inspect arbitrary raw code for
+missing resources or guarantee readiness of custom worklets/effects/devices.
+Automatic fade transitions and crossfade are not provided.
 
 Input can be a raw Strudel code string, a `PatternExpression` built with this
 package, or a native Strudel pattern. A native pattern is prepared through the

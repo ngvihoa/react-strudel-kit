@@ -48,6 +48,9 @@ export type AllRegistryEntriesHaveArguments = Assert<[MissingArguments] extends 
 declare const player: UseStrudelResult
 player.play(complete)
 player.update(complete)
+player.setMasterVolume(0.5, { rampMs: 100 })
+player.getAudioClock()
+player.prepareAssets([{ id: 'rain_v1', url: 'https://example.test/rain.wav' }])
 player.play('note("c3")')
 export const native: StrudelPattern = { play: () => native }
 player.play(native)

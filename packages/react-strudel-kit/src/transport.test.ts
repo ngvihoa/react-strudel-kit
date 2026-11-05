@@ -100,6 +100,21 @@ describe('shared transport lifecycle', () => {
         expect(transport.getSnapshot().status).toBe('playing')
     })
 
+    it('does not acknowledge or start audio interrupted during asynchronous preparation', async () => {
+        const pending = deferred<void>()
+        const running = vi.fn(() => true)
+        const guarded = createTransport({ createEngine, unlockAudio, isAudioRunning: running })
+        guarded.subscribe(vi.fn())
+        vi.mocked(engine.prepare).mockReturnValueOnce(pending.promise)
+        const request = guarded.play('pattern')
+        await vi.waitFor(() => expect(engine.prepare).toHaveBeenCalled())
+        running.mockReturnValue(false)
+        pending.resolve()
+        await request
+        expect(engine.start).not.toHaveBeenCalled()
+        expect(guarded.getSnapshot()).toMatchObject({ status: 'error', error: { code: 'transport' } })
+    })
+
     it('serializes pending evaluation and only starts the latest Play', async () => {
         const preparation = deferred<void>()
         vi.mocked(engine.prepare).mockReturnValueOnce(preparation.promise)

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0-m0.1
+
+- Add output master volume with replaceable linear ramps, actual audio state,
+  an interruption counter and a pull audio clock to the React hook.
+- Retire the previous Superdough output on Stop/replacement so held voices and
+  effect tails do not reappear on a later Play. Custom external outputs are excluded.
+- Stop pending or running playback on observed context interruption; keep
+  volume preferences and require a fresh Play request to recover.
+- Add bounded HTTP(S) sample preparation through fetch/decode/registration,
+  with deduplication, retry and caller-wait cancellation, without autoplay.
+
 ## 0.1.1
 
 - Simplify the npm README around installation and usage. Move local release

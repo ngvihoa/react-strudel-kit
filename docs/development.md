@@ -94,6 +94,8 @@ Before the first browser test run, install Chromium with `npx playwright install
 To use an existing Chromium binary, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
 The test server builds and serves the production app on port 4173.
 
+The local output/state prerelease has separate [integration validation and handoff notes](audio-integration.md).
+
 ## Publishing
 
 Follow the [release guide](release-plan.md). Internal development instructions
