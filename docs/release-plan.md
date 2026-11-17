@@ -1,7 +1,13 @@
 # Kế hoạch phát hành npm
 
-Cập nhật 2026-11-04. Đây là kế hoạch release hiện hành; các milestone ban đầu
-trong `implementation-plan.md` được giữ để tham khảo.
+Cập nhật 2026-11-17. Kế hoạch release tiếp theo nằm trong
+[kế hoạch và tiến độ 0.2.0](release-0.2.0.md): source `0.2.0-m0.1` đã có trên
+`main`, hosted CI đã qua, npm vẫn ở `latest: 0.1.1`. Chưa publish bản 0.2.
+
+Các mục hoàn thành của 0.1.x bên dưới là lịch sử phát hành; quy trình kiểm thử
+và đóng gói tiếp tục dùng cho candidate mới. Version `0.1.1` trong lệnh ví dụ
+phải được thay bằng version của artifact thực tế, với tag phù hợp từng giai đoạn.
+Các milestone ban đầu trong `implementation-plan.md` được giữ để tham khảo.
 
 ## Quyết định đã chốt
 

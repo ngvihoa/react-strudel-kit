@@ -4,6 +4,13 @@ Validated on 2026-11-05 for `react-strudel-kit@0.2.0-m0.1` with Node 26.13.0.
 This is a local prerelease integration prototype, not an npm publication or a
 claim of broad device support. Consumer-facing semantics live in [usage](usage.md).
 
+As of 2026-11-17, the prototype is on `main` at `e70654b` and its
+[hosted CI](https://github.com/ngvihoa/react-strudel-kit/actions/runs/44072809487)
+has passed, including packed consumers and 58 site browser tests. npm still has
+`latest: 0.1.1`; no 0.2 prerelease has been published. The verification section
+below records the original local run. Follow the [0.2.0 plan and progress](release-0.2.0.md)
+for remaining validation, proposed prerelease distribution and stable release gates.
+
 ## Implementation boundary
 
 The package owns output/state observation. Consumers use only
