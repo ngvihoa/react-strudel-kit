@@ -85,10 +85,10 @@ hydration, music controls, route cleanup, legacy bookmarks and responsive layout
 
 After deploying, verify home and a nested article's raw HTML, `/sitemap.xml`,
 `/robots.txt`, `/llms.txt`, `/og-image.png` and a deliberately missing URL's HTTP 404.
-Then the owner can verify the production property in Google Search Console and submit
-`https://react-strudel-kit.vercel.app/sitemap.xml`. Verification tokens must come
-from the owner's property; none are fabricated or installed by this change.
-No deployment or Search Console submission is performed by a local build.
+Google Search Console ownership for `https://react-strudel-kit.vercel.app/` is
+verified via the `<meta name="google-site-verification">` tag in `index.html` —
+keep that tag in place so verification remains active. Submit
+`https://react-strudel-kit.vercel.app/sitemap.xml` in Search Console after deployment.
 
 References: [Google JavaScript SEO](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics),
 [Vite static pre-rendering](https://vite.dev/guide/ssr.html#pre-rendering-ssg),
