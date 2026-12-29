@@ -1,7 +1,7 @@
 # React Strudel Kit 0.2.0-rc.2 · 29/12/2026
 
 **RSK-006a đạt trên cả ba engine.** Đã sửa lỗi Play đầu trên WebKit Linux.
-RSK-006b chỉ cần iPad và đang chờ kết quả nghe trên RC.2. Chưa phát hành.
+Chủ dự án đã xác nhận chung cho iPad. Đã đóng RSK-006b. Chưa phát hành.
 
 ## Ứng viên
 
@@ -84,15 +84,16 @@ kết quả này cho RC.2.
 
 Theo [phạm vi RSK-006b v1.1](issues/RSK-006b.md#phạm-vi-v11), một iPad
 là đủ. Mac, iPhone và Android chưa được kiểm chứng và không chặn nghiệm thu.
-Đã mở tạm bản demo React 19.3.0 qua Wi-Fi từ
-gói đã kiểm tra, không thay đổi firewall. Tại thời điểm ghi báo cáo chưa có
-xác nhận nghe trên RC.2. Kết quả Play có tiếng và Stop tắt được trên iPad
-thuộc [RC.0](qa-rc.0.md) và [RC.1](qa-rc.1.md).
+Lúc 23:44 ICT ngày 29/12/2026, chủ dự án trả lời “xác nhận” khi được
+đề nghị chốt kết quả iPad cho RC.2. Đã đóng ticket theo xác nhận chung này.
+Máy chủ tạm phục vụ demo React 19.3.0 từ đúng gói trên nhưng không ghi nhận
+lượt tải từ thiết bị khác. Không thể xác minh độc lập phiên thử RC.2 qua
+nhật ký. Đã đóng máy chủ và kiểm tra cổng, không thay đổi firewall.
 
-[RSK-006b](issues/RSK-006b.md) còn thiếu phiên bản hệ điều hành và
-trình duyệt, kết quả nghe khi Update, đổi âm lượng trên âm ngân và reverb,
-tiếng click/pop, khóa rồi mở màn hình, đổi đầu ra và phát lại bằng thao tác
-mới trên cùng iPad.
+Các xác nhận cụ thể về Play có tiếng và Stop tắt được thuộc
+[RC.0](qa-rc.0.md) và [RC.1](qa-rc.1.md). Chưa có phiên bản iPadOS,
+trình duyệt hay kết quả riêng trên RC.2 cho Play, Stop, Update, âm ngân,
+reverb, ramp, click/pop, khóa màn hình, đổi đầu ra và phát lại.
 
 ## Tự review và kết luận
 
@@ -103,6 +104,7 @@ controller thất bại và đường khởi tạo thông thường khi số kê
 Giới hạn đã nêu ở [RSK-002](issues/RSK-002.md) vẫn áp dụng cho tác dụng
 phụ của JavaScript tùy ý trên trạng thái toàn cục của Strudel.
 
-**Chưa đủ bằng chứng để phát hành RC.2.** Đã xử lý lỗi Play đầu ở
-RSK-006a. Phần còn thiếu là kết quả nghe và phục hồi trên iPad với RC.2.
-RSK-009b đã hoàn thành việc đánh giá. Giữ nguyên phạm vi hỗ trợ hiện tại.
+**Đã đóng 14/14 ticket. Chưa phát hành RC.2.** Xác nhận của chủ dự án
+khép lại RSK-006b. Kiểm tra chi tiết trên thiết bị vẫn thiếu bằng chứng
+và kết quả 60 phút thuộc RC.1. Quy trình tự động chưa đủ điều kiện phát hành.
+`npm whoami` trả về `ENEEDAUTH` trên máy này. Chưa có lệnh phát hành riêng.

@@ -9,8 +9,10 @@ triển khai và phép đo nằm trong [audio integration](audio-integration.md)
 Ứng viên cục bộ hiện tại là [0.2.0-rc.2](workflow/rsk-020/qa-rc.2.md)
 từ `687de6f` trên nhánh `work/rsk-020`. Đã sửa lỗi Play đầu trên WebKit
 Linux. Chromium, Firefox và WebKit WPE/GTK đều qua kiểm tra audio.
-Chưa phát hành. [RSK-006b](workflow/rsk-020/issues/RSK-006b.md) chỉ yêu
-cầu một thiết bị thật. Còn chờ kết quả nghe và phục hồi trên iPad với RC.2.
+Chủ dự án đã xác nhận chung cho iPad và đóng
+[RSK-006b](workflow/rsk-020/issues/RSK-006b.md). Các tình huống nghe và
+phục hồi riêng lẻ chưa có kết quả chi tiết. Máy này chưa đăng nhập npm.
+Chưa phát hành.
 
 ## Mốc lịch sử trên main
 

@@ -93,7 +93,7 @@
     },
     "audio-devices": {
       "status": "configured",
-      "evidence": "2026-12-29: owner limited RSK-006b to one physical device. The selected iPad played rc.0 and rc.1. Listening and recovery on rc.2 remain unverified."
+      "evidence": "2026-12-29: owner gave general iPad sign-off for rc.2. No separate listening or recovery observations were reported for this revision. See RSK-006b."
     }
   },
   "permissions": {

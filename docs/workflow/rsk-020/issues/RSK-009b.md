@@ -19,6 +19,8 @@ Tổng hợp các báo cáo trên đúng gói 009a, kể cả mục chưa đo đ
 
 ## Comments
 
+2026-12-29 23:44 ICT · Chủ dự án xác nhận chung cho iPad trên [RC.2](../qa-rc.2.md#thiết-bị-thật). Đã đóng RSK-006b, giữ nguyên các giới hạn về bằng chứng từng thao tác. Chưa phát hành. Máy này chưa đăng nhập npm, bài 60 phút thuộc RC.1 và kiểm tra thiết bị chi tiết vẫn chưa đủ dữ liệu.
+
 2026-12-29 · Theo [RSK-006b v1.1](RSK-006b.md#phạm-vi-v11), chỉ cần kết quả trên iPad với RC.2. Không yêu cầu thêm Mac, iPhone hoặc Android. Chờ xác nhận nghe và phục hồi trên iPad.
 
 2026-12-29 · [Báo cáo RC.2](../qa-rc.2.md) cho `687de6f`. Đạt 235 unit test, 62 E2E, kiểm tra gói trên Windows/Linux và audio trên Chromium, Firefox, WebKit Linux. Giữ kết quả 60 phút ở RC.1 theo yêu cầu. **Chưa đủ điều kiện phát hành** vì RSK-006b còn thiếu bằng chứng thiết bị thật.

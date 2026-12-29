@@ -1,6 +1,6 @@
 # RSK-006b · Kiểm tra nghe và phục hồi trên thiết bị thật
 
-Status: partial
+Status: resolved
 
 Blocked by: RSK-009a
 
@@ -13,12 +13,15 @@ Ngày 29/12/2026, chủ dự án điều chỉnh riêng RSK-006b xuống **một
 ## Tiêu chí nghiệm thu
 
 - [x] Chọn một thiết bị thật để kiểm tra. Chủ dự án có iPad trên cùng mạng Wi-Fi.
+- [x] Ghi nhận xác nhận chung của chủ dự án cho [RC.2](../qa-rc.2.md#thiết-bị-thật) trên iPad. Đóng ticket theo xác nhận này.
 - [ ] Ghi iPadOS, trình duyệt, SHA và integrity của ứng viên. Ghi kết quả Play đầu, Stop, Update, âm ngân, reverb, ramp và click/pop. Thử khóa màn hình, đổi đầu ra âm thanh và phục hồi bằng thao tác mới trên cùng iPad.
 - [x] Tách kết quả nghe khỏi kiểm thử tự động. Ghi phần chưa xác minh trong 009b và không suy rộng kết quả iPad sang nền tảng khác.
 
 Áp dụng các yêu cầu chung trong kế hoạch v1.
 
 ## Comments
+
+2026-12-29 23:44 ICT · Chủ dự án trả lời “xác nhận” khi được đề nghị chốt kết quả iPad cho RC.2 tại `687de6f`. Không có kết quả riêng cho từng thao tác. Nhật ký máy chủ tạm không ghi nhận lượt tải từ thiết bị khác nên không thể đối chiếu độc lập phiên thử với gói đã phục vụ. Giữ mục chi tiết chưa đánh dấu. Đã đóng máy chủ và kiểm tra cổng không còn lắng nghe.
 
 2026-12-29 · Chủ dự án xác nhận “RSK-006b chỉ cần một thiết bị là đủ rồi”. Đã đủ thiết bị. Kết quả Play và Stop trước đây thuộc RC.0 và RC.1. Phần còn mở là kết quả trên iPad với [RC.2](../qa-rc.2.md).
 
