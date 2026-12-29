@@ -4,17 +4,20 @@ import { expect } from '@playwright/test'
 export async function installOutputProbe(page) {
   await page.addInitScript(() => {
     const records = []
+    const timers = new WeakSet()
     const seen = new WeakSet()
     let contexts = 0
     let lastContext
     let destination
     let sources = 0
+    let frequency = 0
     for (const { prototype } of [OscillatorNode, AudioBufferSourceNode, ConstantSourceNode]) {
       const start = prototype.start
       prototype.start = function (...args) {
         const result = Reflect.apply(start, this, args)
         if (this.context instanceof AudioContext) {
           sources++
+          if (this instanceof OscillatorNode) frequency = this.frequency.value
           this.addEventListener('ended', () => { sources-- }, { once: true })
         }
         return result
@@ -31,6 +34,10 @@ export async function installOutputProbe(page) {
     const disconnect = AudioNode.prototype.disconnect
     AudioNode.prototype.connect = function (destination, ...ports) {
       const result = Reflect.apply(connect, this, [destination, ...ports])
+      // Superdough uses a silent constant source connected to a zero gain as a timer.
+      if (this instanceof ConstantSourceNode && destination instanceof GainNode && destination.gain.value === 0) {
+        timers.add(destination)
+      }
       if (destination instanceof AudioDestinationNode && this.context instanceof AudioContext) {
         const analyser = this.context.createAnalyser()
         analyser.fftSize = 4096
@@ -58,9 +65,14 @@ export async function installOutputProbe(page) {
     window.__outputSpec = {
       resumes: () => resumes,
       channels: () => destination && ({ current: destination.channelCount, max: destination.maxChannelCount }),
-      active: () => records.length,
+      active: () => records.filter(({ source }) => !timers.has(source) || source.gain.value !== 0).length,
+      connections: () => records.length,
+      details: () => records.map(({ source }) => ({
+        node: source.constructor.name, gain: source.gain?.value, timer: timers.has(source),
+      })),
       contexts: () => contexts,
       sources: () => sources,
+      frequency: () => frequency,
       rms: () => Math.max(0, ...records.map(({ analyser }) => {
         const data = new Float32Array(analyser.fftSize)
         analyser.getFloatTimeDomainData(data)
@@ -73,6 +85,7 @@ export async function installOutputProbe(page) {
         return Math.max(...data.slice(Math.ceil(40 / hz), Math.floor(160 / hz) + 1))
       })),
       suspend: () => lastContext.suspend(),
+      resume: () => lastContext.resume(),
       close: () => lastContext.close(),
     }
   })

@@ -13,6 +13,8 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const work = mkdtempSync(join(tmpdir(), 'react-strudel-kit-consumer-'))
 const manifest = JSON.parse(readFileSync(join(root, 'packages/react-strudel-kit/package.json'), 'utf8'))
 const fromRegistry = process.argv.includes('--registry')
+const fromArtifact = process.argv.includes('--artifact')
+const artifacts = join(root, 'artifacts')
 const installedVersion = (name) => JSON.parse(readFileSync(join(root, 'node_modules', name, 'package.json'), 'utf8')).version
 const run = (command, args, cwd = root) => {
   // npm.cmd is a shell wrapper on Windows. Invoke the same npm CLI as the parent.
@@ -29,12 +31,27 @@ let browser
 
 try {
   assert(relative(root, realpathSync(work)).startsWith('..'), 'Consumer must live outside the workspace')
-  // prepack must build the artifact; inspect that exact tarball without rebuilding it.
-  run('npm', ['pack', '--workspace=react-strudel-kit', '--pack-destination', work])
+  assert(!(fromArtifact && fromRegistry), 'Choose either --artifact or --registry')
+  let saved
+  if (fromArtifact) {
+    saved = JSON.parse(readFileSync(join(artifacts, 'package-validation.json'), 'utf8'))
+    assert.equal(saved.sourceDirty, false)
+    assert.equal(saved.installSource, 'tarball')
+    assert.equal(saved.filename, `${manifest.name}-${manifest.version}.tgz`)
+    cpSync(join(artifacts, saved.filename), join(work, saved.filename))
+  } else {
+    run('npm', ['pack', '--workspace=react-strudel-kit', '--pack-destination', work])
+  }
   const tarballs = readdirSync(work).filter(name => name.endsWith('.tgz'))
   assert.equal(tarballs.length, 1)
   const tarball = join(work, tarballs[0])
   const [pack] = JSON.parse(run('npm', ['pack', tarball, '--dry-run', '--ignore-scripts', '--json']))
+  assert.equal(pack.name, manifest.name)
+  assert.equal(pack.version, manifest.version)
+  if (saved) {
+    assert.equal(pack.integrity, saved.integrity, 'Saved artifact integrity mismatch')
+    console.log(`Rechecking saved artifact from ${saved.sourceCommit} on ${process.platform}`)
+  }
   const files = new Set(pack.files.map(file => file.path))
   for (const path of ['README.md', 'LICENSE', 'CHANGELOG.md', 'assets/rsk-logo.png', 'src/useStrudel.ts', 'dist/index.js', 'dist/react.js']) assert(files.has(path), `Missing ${path}`)
   for (const entry of Object.values(manifest.exports)) {
@@ -165,24 +182,25 @@ try {
       await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
     }
   }
-  const artifacts = join(root, 'artifacts')
-  mkdirSync(artifacts, { recursive: true })
-  cpSync(tarball, join(artifacts, pack.filename))
-  // Keep the verified consumer build for browser and long-session checks.
-  const consumer = `consumer-${pack.shasum}`
-  const lastVersion = versions.at(-1).react
-  cpSync(join(work, `react-${lastVersion}`, 'dist'), join(artifacts, consumer, 'dist'), { recursive: true })
-  writeFileSync(join(artifacts, 'package-validation.json'), JSON.stringify({
-    name: pack.name, version: pack.version, filename: pack.filename,
-    installSource: fromRegistry ? 'registry' : 'tarball',
-    integrity: pack.integrity, shasum: pack.shasum,
-    sourceCommit: run('git', ['rev-parse', 'HEAD']).trim(),
-    sourceDirty: Boolean(run('git', ['status', '--porcelain']).trim()),
-    consumer, consumerReact: lastVersion,
-    node: process.version, typescript: installedVersion('typescript'), vite: installedVersion('vite'),
-    react: versions.map(version => version.react),
-  }, null, 2) + '\n')
-  console.log(`Tested artifact saved to ${join('artifacts', pack.filename)}`)
+  // Rechecks must leave the original provenance and consumer build untouched.
+  if (!fromArtifact) {
+    mkdirSync(artifacts, { recursive: true })
+    cpSync(tarball, join(artifacts, pack.filename))
+    const consumer = `consumer-${pack.shasum}`
+    const lastVersion = versions.at(-1).react
+    cpSync(join(work, `react-${lastVersion}`, 'dist'), join(artifacts, consumer, 'dist'), { recursive: true })
+    writeFileSync(join(artifacts, 'package-validation.json'), JSON.stringify({
+      name: pack.name, version: pack.version, filename: pack.filename,
+      installSource: fromRegistry ? 'registry' : 'tarball',
+      integrity: pack.integrity, shasum: pack.shasum,
+      sourceCommit: run('git', ['rev-parse', 'HEAD']).trim(),
+      sourceDirty: Boolean(run('git', ['status', '--porcelain']).trim()),
+      consumer, consumerReact: lastVersion,
+      node: process.version, typescript: installedVersion('typescript'), vite: installedVersion('vite'),
+      react: versions.map(version => version.react),
+    }, null, 2) + '\n')
+    console.log(`Tested artifact saved to ${join('artifacts', pack.filename)}`)
+  }
   success = true
 } catch (error) {
   if (error.stdout) console.error(error.stdout.toString())

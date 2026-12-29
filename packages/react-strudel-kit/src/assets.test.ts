@@ -51,13 +51,27 @@ describe('bounded asset readiness', () => {
         expect(runtime.samples).toHaveBeenCalledTimes(2)
     })
 
-    it('bounds retained encoded bytes across requests', async () => {
+    it('admits only one of two concurrent 16 MiB streams when 48 MiB is retained', async () => {
         const { prepareAssets } = await import('./assets')
-        vi.spyOn(Blob.prototype, 'size', 'get').mockReturnValue(16 * 1024 * 1024)
+        const chunk = new Uint8Array(1024 * 1024)
+        vi.mocked(fetch).mockImplementation(async () => {
+            let remaining = 16
+            return new Response(new ReadableStream({
+                pull(controller) {
+                    controller.enqueue(chunk)
+                    if (--remaining === 0) controller.close()
+                },
+            }), { headers: { 'content-length': '16777216' } })
+        })
         const sample = (id: string) => [{ id, url: 'https://example.test/' + id }]
-        for (const id of ['a', 'b', 'c', 'd']) await prepareAssets(sample(id))
-        await expect(prepareAssets(sample('extra'))).rejects.toThrow('64 MiB')
+        for (const id of ['a', 'b', 'c']) await prepareAssets(sample(id))
+        const results = await Promise.allSettled([prepareAssets(sample('d')), prepareAssets(sample('e'))])
+        expect(results.filter(result => result.status === 'fulfilled')).toHaveLength(1)
+        expect(results.find(result => result.status === 'rejected')?.reason).toEqual(new RangeError('Encoded samples exceed 64 MiB'))
         expect(runtime.loadBuffer).toHaveBeenCalledTimes(4)
+        expect(runtime.samples).toHaveBeenCalledTimes(4)
+        expect(vi.mocked(URL.createObjectURL).mock.calls.map(([blob]) => (blob as Blob).size))
+            .toEqual(Array(4).fill(16 * 1024 * 1024))
     })
 
     it('returns both budgets after failed registration', async () => {
@@ -142,11 +156,18 @@ describe('bounded asset readiness', () => {
         await expect(prepareAssets([...catalog, { id: 'bad id', url: 'file:///tmp/a' }])).rejects.toThrow()
         expect(fetch).not.toHaveBeenCalled()
         const abort = new AbortController()
+        let release!: (response: Response) => void
+        vi.mocked(fetch).mockReturnValueOnce(new Promise(resolve => { release = resolve }))
         const waiting = prepareAssets(catalog, { signal: abort.signal })
+        const other = prepareAssets(catalog)
         abort.abort()
         await expect(waiting).rejects.toHaveProperty('name', 'AbortError')
+        expect(runtime.loadBuffer).not.toHaveBeenCalled()
+        release(new Response(new Uint8Array([1, 2])))
+        await other
         await prepareAssets(catalog)
         expect(fetch).toHaveBeenCalledOnce()
+        expect(runtime.loadBuffer).toHaveBeenCalledOnce()
         expect(runtime.samples).toHaveBeenCalledOnce()
     })
 })
