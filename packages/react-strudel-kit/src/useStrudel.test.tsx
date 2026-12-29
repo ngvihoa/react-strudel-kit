@@ -1,8 +1,9 @@
 import { StrictMode } from 'react'
 import { act, renderHook } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
-import { initStrudel } from '@strudel/web'
+import { evaluate, initStrudel } from '@strudel/web'
 import { useStrudel } from './react'
+import { watchAudioContext } from './audio-output'
 
 vi.mock('@strudel/web', async () => {
     const { createMockWeb } = await import('../test/mockWeb')
@@ -42,4 +43,28 @@ it('shares one engine and transport across Strict Mode, consumers, and remounts'
     expect(remounted.result.current.status).toBe('idle')
     expect(initStrudel).toHaveBeenCalledOnce()
     remounted.unmount()
+})
+
+it('releases a pending preparation on interruption without restarting on resume', async () => {
+    const player = renderHook(() => useStrudel())
+    await act(() => player.result.current.play('note("c3")'))
+    const context = Object.assign(new EventTarget(), { state: 'running', currentTime: 0 })
+    let release!: () => void
+    vi.mocked(evaluate).mockReturnValueOnce(new Promise<void>(resolve => { release = resolve }))
+    vi.mocked(evaluate).mockClear()
+    const updating = player.result.current.update('note("d3")')
+    await vi.waitFor(() => expect(evaluate).toHaveBeenCalledWith('note("d3")', false))
+    await act(async () => {
+        watchAudioContext(context as unknown as AudioContext)
+        context.state = 'suspended'
+        context.dispatchEvent(new Event('statechange'))
+        context.state = 'running'
+        context.dispatchEvent(new Event('statechange'))
+        await updating
+    })
+    expect(player.result.current.status).toBe('idle')
+    await act(() => player.result.current.play('note("e3")'))
+    release()
+    expect(player.result.current.status).toBe('playing')
+    player.unmount()
 })

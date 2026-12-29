@@ -23,6 +23,7 @@ export const createTransport = (dependencies: Dependencies) => {
     let revision = 0
     let queue = Promise.resolve()
     let cancelReadiness = () => {}
+    let cancelPreparation: (() => void) | undefined
     const listeners = new Set<() => void>()
 
     const publish = (next: Snapshot) => {
@@ -50,10 +51,27 @@ export const createTransport = (dependencies: Dependencies) => {
         }
     }
 
+    // A REPL can still install its pattern after Stop. Release the queue,
+    // but never reuse the interrupted REPL for a new Play.
+    const prepare = async (active: Engine, input: StrudelInput) => {
+        const cancelled = new Promise<void>((resolve) => { cancelPreparation = resolve })
+        try {
+            await Promise.race([active.prepare(input), cancelled])
+        } finally {
+            cancelPreparation = undefined
+        }
+    }
+
     const stop = () => {
         revision++
         cancelReadiness()
         const error = stopEngine()
+        if (cancelPreparation) {
+            cancelPreparation()
+            cancelPreparation = undefined
+            engine = undefined
+            initializing = undefined
+        }
         publish(error ? { status: 'error', error } : idle)
     }
 
@@ -94,7 +112,7 @@ export const createTransport = (dependencies: Dependencies) => {
             let stage: StrudelErrorCode = input !== null && typeof input === 'object' && 'play' in input
                 ? 'transport' : 'evaluation'
             try {
-                await activeEngine.prepare(input)
+                await prepare(activeEngine, input)
                 if (!current()) return
                 stage = 'transport'
                 if (dependencies.isAudioRunning?.() === false) throw new Error('Audio was interrupted before playback started')
@@ -107,6 +125,7 @@ export const createTransport = (dependencies: Dependencies) => {
                 if (dependencies.isAudioRunning?.() === false) throw new Error('Audio was interrupted during playback startup')
                 publish({ status: 'playing', error: null })
             } catch (cause) {
+                if (activeEngine !== engine) return
                 const cleanupError = stopEngine()
                 if (current()) {
                     publish({ status: 'error', error: cleanupError ?? toError(stage, cause) })
@@ -128,7 +147,7 @@ export const createTransport = (dependencies: Dependencies) => {
         const operation = queue.then(async () => {
             if (!current()) return
             try {
-                await activeEngine.prepare(input)
+                await prepare(activeEngine, input)
                 if (current()) publish({ status: 'playing', error: null })
             } catch (cause) {
                 if (!current()) return

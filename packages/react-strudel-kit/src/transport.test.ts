@@ -156,6 +156,34 @@ describe('shared transport lifecycle', () => {
         expect(transport.getSnapshot().status).toBe('idle')
     })
 
+    it.each([
+        ['play', 'stop', 'resolve'], ['play', 'unmount', 'reject'],
+        ['update', 'stop', 'reject'], ['update', 'unmount', 'resolve'],
+    ] as const)('isolates pending %s after %s even on late %s', async (method, action, outcome) => {
+        const remove = transport.subscribe(vi.fn())
+        if (method === 'update') await transport.play('initial')
+        const blocked = deferred<void>()
+        vi.mocked(engine.prepare).mockReturnValueOnce(blocked.promise)
+        const old = transport[method]('blocked')
+        await vi.waitFor(() => expect(engine.prepare).toHaveBeenCalledWith('blocked'))
+        if (action === 'stop') transport.stop()
+        else {
+            remove()
+            transport.subscribe(vi.fn())
+        }
+        const fresh = { prepare: vi.fn(async () => {}), start: vi.fn(async () => {}), stop: vi.fn() }
+        createEngine.mockResolvedValueOnce(fresh)
+        const playing = transport.play('fresh')
+        await vi.waitFor(() => expect(fresh.start).toHaveBeenCalledOnce())
+        await Promise.all([old, playing])
+        if (outcome === 'reject') blocked.reject(new Error('late error'))
+        else blocked.resolve()
+        await Promise.resolve()
+        expect(fresh.prepare).toHaveBeenCalledExactlyOnceWith('fresh')
+        expect(fresh.stop).not.toHaveBeenCalled()
+        expect(transport.getSnapshot()).toEqual({ status: 'playing', error: null })
+    })
+
     it('allows a fresh Play when a cancelled audio resume never settles', async () => {
         const blocked = deferred<void>()
         unlockAudio.mockReturnValueOnce(blocked.promise)
