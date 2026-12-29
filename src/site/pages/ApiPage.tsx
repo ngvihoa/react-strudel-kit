@@ -234,7 +234,7 @@ export function ApiPage() {
         <h3>0.2.0 preview · available in this demo</h3>
         <p>The following members require the preview build. The default npm install does not include them yet.</p>
         <HookTable rows={preview} />
-        <p>Supply an array of sample IDs and HTTP(S) URLs as <code>{'{ id, url }'}</code> entries. Each ID keeps one URL for the page lifetime. Two loads can run at once, up to 64 IDs and 16 MiB per file. The catalog holds 64 MiB encoded and 128 MiB decoded. The browser may use more memory while decoding. Handle rejected promises before Play. Retry failed loads or use smaller files if a budget is exceeded.</p>
+        <p>Supply an array of sample IDs and HTTP(S) URLs as <code>{'{ id, url }'}</code> entries. Each ID keeps one URL for the page lifetime. Two loads can run at once, up to 64 IDs and 16 MiB per file. Downloads and cached samples share a 64 MiB encoded limit. The catalog holds up to 128 MiB decoded. The browser may use more memory while decoding. Handle rejected promises before Play. Retry failed loads or use smaller files if a budget is exceeded.</p>
         <h3>Read the audio clock</h3>
         <p>Press Play, then Read clock. Stop the pattern and read again to see how context time behaves.</p>
         <div className="installation-demo"><OutputExample /></div>

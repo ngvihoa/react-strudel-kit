@@ -69,9 +69,11 @@ visibility alone, operation status, or cached analyser frames as audio liveness.
 
 Asset preparation supports up to 64 IDs in a page-lifetime catalog, 16 MiB of
 encoded bytes per asset, deduplicated requests and retry after fetch/decode
-failure. At most two preparations run across all batches (up to 32 MiB of
-incoming payload). Catalog reservations are limited to 64 MiB of encoded blobs
-and 128 MiB of decoded PCM (frames × channels × 4 bytes). Exceeding a catalog
+failure. At most two preparations run across all batches. Incoming data and
+retained blobs share a 64 MiB encoded limit. A valid Content-Length reserves
+space before reading. Streamed bytes increase that reservation if needed,
+and unused space is returned at EOF. The catalog holds up to
+128 MiB of decoded PCM (frames × channels × 4 bytes). Exceeding a catalog
 budget rejects with RangeError. These limits exclude temporary browser copies
 and peak decoder memory. An ID cannot be rebound to a different URL. Abort cancels only the
 caller wait; shared fetch/decode can complete and cache the asset. Preparation

@@ -6,6 +6,7 @@ type Web = typeof import('@strudel/web')
 let web: Web | undefined
 let loading: Promise<Web> | undefined
 let gestureContext: AudioContext | undefined
+const audioSetup = new WeakMap<AudioContext, Promise<void>>()
 
 const loadWeb = (): Promise<Web> => {
     loading ??= import('@strudel/web').then((module) => {
@@ -59,7 +60,16 @@ export const unlockAudio = async () => {
     watchAudioContext(context)
     await context.resume()
     const { initAudio } = await loadWeb()
-    await initAudio()
+    // Repeated worklet registration retains tasks in Chromium until the context closes.
+    let ready = audioSetup.get(context)
+    if (!ready) {
+        ready = initAudio().catch(cause => {
+            audioSetup.delete(context)
+            throw cause
+        })
+        audioSetup.set(context, ready)
+    }
+    await ready
     if (context.state !== 'running') {
         throw new Error('Browser audio is unavailable. Try Play again from a user gesture.')
     }

@@ -109,7 +109,8 @@ Asset entries use `{ id, url }`; await preparation before playing patterns that
 reference those sample IDs. IDs are immutable: use a new ID for another URL or
 asset version. The page-lifetime catalog supports at most 64 IDs and HTTP(S)
 assets up to 16 MiB of encoded bytes each. Two preparations can run at once.
-The catalog allows 64 MiB encoded and 128 MiB decoded (frames × channels × 4 bytes).
+Downloads and cached samples share a 64 MiB encoded budget. The catalog
+allows 128 MiB of decoded PCM (frames × channels × 4 bytes).
 Exceeding either total rejects with RangeError. Browser decoding may temporarily
 use more memory. Failed requests can retry. Aborting
 cancels that caller's wait; shared preparation may finish and warm the cache.

@@ -55,6 +55,16 @@ describe('Strudel 1.3.0 adapter', () => {
         expect(initAudio).toHaveBeenCalledOnce()
     })
 
+    it('shares setup across concurrent and later Play gestures while resuming every time', async () => {
+        await createEngine()
+        const context = { ...getAudioContext() } as AudioContext
+        vi.mocked(getAudioContext).mockReturnValueOnce(context).mockReturnValueOnce(context).mockReturnValueOnce(context)
+        await Promise.all([unlockAudio(), unlockAudio()])
+        await unlockAudio()
+        expect(context.resume).toHaveBeenCalledTimes(3)
+        expect(initAudio).toHaveBeenCalledOnce()
+    })
+
     it('rejects browser resume failures', async () => {
         const cause = new Error('permission denied')
         vi.mocked(getAudioContext().resume).mockRejectedValueOnce(cause)
@@ -62,9 +72,14 @@ describe('Strudel 1.3.0 adapter', () => {
         expect(initAudio).not.toHaveBeenCalled()
     })
 
-    it('rejects audio initialization failures', async () => {
+    it('retries failed audio initialization on the next Play for that context', async () => {
+        await createEngine()
+        const context = { ...getAudioContext() } as AudioContext
+        vi.mocked(getAudioContext).mockReturnValueOnce(context).mockReturnValueOnce(context)
         vi.mocked(initAudio).mockRejectedValueOnce(new Error('audio setup failed'))
         await expect(unlockAudio()).rejects.toThrow('audio setup failed')
+        await unlockAudio()
+        expect(initAudio).toHaveBeenCalledTimes(2)
     })
 
     it('does not report audio readiness if the context remains suspended', async () => {

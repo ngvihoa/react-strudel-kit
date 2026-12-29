@@ -42,8 +42,9 @@ reports cannot be inferred from scheduler state.
 
 `prepareAssets` validates a bounded immutable HTTP(S) catalog (64 IDs per page,
 16 MiB encoded body per asset), fetches, decodes, then registers samples. Two
-slots across batches cap incoming payload at 32 MiB. Reservations cover 64 MiB
-of encoded blobs and 128 MiB of PCM (frames × channels × 4 bytes). These are
+slots across batches share a 64 MiB encoded budget with retained blobs.
+Reserve the declared size before reading, extend it on each chunk as needed,
+and return unused space at EOF. PCM is limited to 128 MiB (frames × channels × 4 bytes). These are
 logical sizes, excluding transient browser copies and decoder peak memory.
 The pinned runtime caches the result of its decoder permanently. The adapter
 checks PCM and registers inside the decoder callback before returning a buffer.

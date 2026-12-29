@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-rc.1
+
+- Reuse audio setup for each context so repeated Play gestures do not keep
+  registering the same audio worklets.
+- Count incoming sample data against the shared 64 MiB encoded limit.
+  A stream can now be rejected before its download finishes.
+
 ## 0.2.0-rc.0
 
 Upgrading from 0.1.1: existing Play, Update and Stop calls still work.

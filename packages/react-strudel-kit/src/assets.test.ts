@@ -54,14 +54,17 @@ describe('bounded asset readiness', () => {
     it('admits only one of two concurrent 16 MiB streams when 48 MiB is retained', async () => {
         const { prepareAssets } = await import('./assets')
         const chunk = new Uint8Array(1024 * 1024)
+        const reads: number[] = []
         vi.mocked(fetch).mockImplementation(async () => {
+            const index = reads.push(0) - 1
             let remaining = 16
             return new Response(new ReadableStream({
                 pull(controller) {
+                    reads[index]++
                     controller.enqueue(chunk)
                     if (--remaining === 0) controller.close()
                 },
-            }), { headers: { 'content-length': '16777216' } })
+            }, { highWaterMark: 0 }), { headers: { 'content-length': '16777216' } })
         })
         const sample = (id: string) => [{ id, url: 'https://example.test/' + id }]
         for (const id of ['a', 'b', 'c']) await prepareAssets(sample(id))
@@ -70,8 +73,34 @@ describe('bounded asset readiness', () => {
         expect(results.find(result => result.status === 'rejected')?.reason).toEqual(new RangeError('Encoded samples exceed 64 MiB'))
         expect(runtime.loadBuffer).toHaveBeenCalledTimes(4)
         expect(runtime.samples).toHaveBeenCalledTimes(4)
+        expect(reads).toEqual([16, 16, 16, 16, 0])
         expect(vi.mocked(URL.createObjectURL).mock.calls.map(([blob]) => (blob as Blob).size))
             .toEqual(Array(4).fill(16 * 1024 * 1024))
+    })
+
+    it('charges unknown-length chunks against other batches and returns bytes on rejection', async () => {
+        const { prepareAssets } = await import('./assets')
+        const sample = (id: string) => [{ id, url: 'https://example.test/' + id }]
+        const chunk = new Uint8Array(1024 * 1024)
+        const stream = (count: number, cancel?: () => void) => new Response(new ReadableStream({
+            pull(controller) {
+                controller.enqueue(chunk)
+                if (--count === 0) controller.close()
+            },
+            cancel,
+        }, { highWaterMark: 0 }))
+        for (const id of ['a', 'b', 'c', 'd']) {
+            vi.mocked(fetch).mockResolvedValueOnce(stream(id === 'd' ? 15 : 16))
+            await prepareAssets(sample(id))
+        }
+        const cancel = vi.fn()
+        vi.mocked(fetch).mockResolvedValueOnce(stream(3, cancel))
+        await expect(prepareAssets(sample('e'))).rejects.toThrow('64 MiB')
+        expect(cancel).toHaveBeenCalledOnce()
+        expect(runtime.getPreparationRuntime).toHaveBeenCalledTimes(4)
+        vi.mocked(fetch).mockResolvedValueOnce(stream(1))
+        await prepareAssets(sample('e'))
+        expect(runtime.samples).toHaveBeenCalledTimes(5)
     })
 
     it('returns both budgets after failed registration', async () => {
@@ -79,7 +108,8 @@ describe('bounded asset readiness', () => {
         runtime.getPreparationRuntime.mockResolvedValue({ module: runtime, context: {
             decodeAudioData: async () => ({ length: 16 * 1024 * 1024, numberOfChannels: 2 }),
         } })
-        vi.spyOn(Blob.prototype, 'size', 'get').mockReturnValue(16 * 1024 * 1024)
+        const full = new Uint8Array(16 * 1024 * 1024)
+        vi.mocked(fetch).mockImplementation(async () => new Response(full))
         const list = [{ id: 'tone', url: 'https://example.test/tone.wav' }]
         for (let i = 0; i < 4; i++) {
             runtime.samples.mockRejectedValueOnce(new Error('register failed'))
@@ -87,6 +117,25 @@ describe('bounded asset readiness', () => {
         }
         await prepareAssets(list)
         expect(URL.revokeObjectURL).toHaveBeenCalledTimes(4)
+    })
+
+    it('releases unused header bytes and rolls back failed runtime setup', async () => {
+        const { prepareAssets } = await import('./assets')
+        vi.mocked(fetch).mockImplementation(async () => new Response(new Uint8Array([1]), {
+            headers: { 'content-length': '16777216' },
+        }))
+        for (let i = 0; i < 5; i++) {
+            await prepareAssets([{ id: 'small' + i, url: 'https://example.test/' + i }])
+        }
+        const full = new Uint8Array(16 * 1024 * 1024)
+        vi.mocked(fetch).mockImplementation(async () => new Response(full))
+        const list = [{ id: 'retry', url: 'https://example.test/retry' }]
+        for (let i = 0; i < 4; i++) {
+            runtime.getPreparationRuntime.mockRejectedValueOnce(new Error('unavailable'))
+            await expect(prepareAssets(list)).rejects.toThrow('unavailable')
+        }
+        await prepareAssets(list)
+        expect(runtime.samples).toHaveBeenCalledTimes(6)
     })
 
     it.each([undefined, '100', '20000000'])('stops reading oversized streams with length %s', async length => {

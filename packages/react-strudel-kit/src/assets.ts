@@ -18,29 +18,29 @@ async function prepareSample(id: string, url: string) {
             throw new Error(`Asset ${id}: HTTP ${response.status}`)
         }
         const sample = await readSample(response)
-        const { module, context } = await getPreparationRuntime()
-        if (encodedBytes + sample.size > 64 * 1024 * 1024) throw new RangeError('Encoded samples exceed 64 MiB')
-        const blob = URL.createObjectURL(sample)
-        encodedBytes += sample.size
+        let blob: string | undefined
         let reserved = 0
         try {
+            const { module, context } = await getPreparationRuntime()
+            const source = URL.createObjectURL(sample)
+            blob = source
             // Strudel 1.3.0 permanently caches what the decoder returns. Check
             // PCM size and register here so a rejected buffer never enters that cache.
-            await module.loadBuffer(blob, {
+            await module.loadBuffer(source, {
                 async decodeAudioData(bytes) {
                     const buffer = await context.decodeAudioData(bytes)
                     const size = buffer.length * buffer.numberOfChannels * Float32Array.BYTES_PER_ELEMENT
                     if (decodedBytes + size > 128 * 1024 * 1024) throw new RangeError('Decoded samples exceed 128 MiB')
                     decodedBytes += size
                     reserved = size
-                    await module.samples({ [id]: [blob] })
+                    await module.samples({ [id]: [source] })
                     return buffer
                 },
             }, id)
         } catch (cause) {
             encodedBytes -= sample.size
             decodedBytes -= reserved
-            URL.revokeObjectURL(blob)
+            if (blob) URL.revokeObjectURL(blob)
             throw cause
         }
     } finally {
@@ -55,16 +55,30 @@ async function readSample(response: Response) {
     if (!reader) throw new Error('Asset has no response body')
     const chunks: Uint8Array<ArrayBuffer>[] = []
     let size = 0
+    let reserved = 0
+    // Charge the header first, then extend the reservation if the stream is larger.
+    const reserve = (bytes: number) => {
+        if (bytes > MAX_BYTES) throw new Error('Asset exceeds 16 MiB')
+        const delta = bytes - reserved
+        if (encodedBytes + delta > 64 * 1024 * 1024) throw new RangeError('Encoded samples exceed 64 MiB')
+        encodedBytes += delta
+        reserved = bytes
+    }
     try {
-        if (Number(response.headers.get('content-length')) > MAX_BYTES) throw new Error('Asset exceeds 16 MiB')
+        const length = response.headers.get('content-length')
+        if (length && /^\d+$/.test(length)) reserve(Number(length))
         while (true) {
             const { done, value } = await reader.read()
-            if (done) return new Blob(chunks)
+            if (done) {
+                reserve(size)
+                return new Blob(chunks)
+            }
             size += value.byteLength
-            if (size > MAX_BYTES) throw new Error('Asset exceeds 16 MiB')
+            if (size > reserved) reserve(size)
             chunks.push(new Uint8Array(value))
         }
     } catch (cause) {
+        encodedBytes -= reserved
         void reader.cancel().catch(() => {})
         throw cause
     } finally {

@@ -135,6 +135,12 @@ try {
       await page.addInitScript(() => {
         window.__oscillators = 0
         window.__frequencies = []
+        window.__workletLoads = 0
+        const addModule = Worklet.prototype.addModule
+        Worklet.prototype.addModule = function (...args) {
+          window.__workletLoads++
+          return Reflect.apply(addModule, this, args)
+        }
         const start = OscillatorNode.prototype.start
         OscillatorNode.prototype.start = function (...args) {
           window.__oscillators++
@@ -166,10 +172,14 @@ try {
         assert.equal(await page.evaluate(() => window.__oscillators), count)
       }
       await assertStopped()
+      // The first post-init mouse gesture also runs Strudel's own one-shot setup.
+      const loads = await page.evaluate(() => window.__workletLoads)
+      assert(loads > 0)
       const count = await page.evaluate(() => window.__oscillators)
       await page.getByRole('button', { name: 'Play', exact: true }).click()
       await expect(page.getByLabel('Playback')).toHaveText('playing')
       await page.waitForFunction(count => window.__oscillators > count, count)
+      assert.equal(await page.evaluate(() => window.__workletLoads), loads, 'Play registered duplicate worklets')
       await page.getByRole('button', { name: 'Unmount player', exact: true }).click()
       await expect(page.getByText('Unmounted', { exact: true })).toBeVisible()
       await assertStopped()
