@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, relative } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { preview } from 'vite'
+import { readmeExamples } from './readme-examples.mjs'
 import { chromium, expect } from '@playwright/test'
 import { installOutputProbe, checkOutputContract } from './audio-contract-checks.mjs'
 
@@ -12,10 +14,16 @@ const work = mkdtempSync(join(tmpdir(), 'react-strudel-kit-consumer-'))
 const manifest = JSON.parse(readFileSync(join(root, 'packages/react-strudel-kit/package.json'), 'utf8'))
 const fromRegistry = process.argv.includes('--registry')
 const installedVersion = (name) => JSON.parse(readFileSync(join(root, 'node_modules', name, 'package.json'), 'utf8')).version
-const run = (command, args, cwd = root) => execFileSync(command, args, {
-  cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 180_000,
-  maxBuffer: 8 * 1024 * 1024,
-})
+const run = (command, args, cwd = root) => {
+  // npm.cmd is a shell wrapper on Windows. Invoke the same npm CLI as the parent.
+  if (command === 'npm' && process.env.npm_execpath) {
+    return run(process.execPath, [process.env.npm_execpath, ...args], cwd)
+  }
+  return execFileSync(command, args, {
+    cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 180_000,
+    maxBuffer: 8 * 1024 * 1024,
+  })
+}
 let success = false
 let browser
 
@@ -69,7 +77,7 @@ try {
     run('npm', ['install', '--include=dev', '--ignore-scripts', '--no-audit', '--no-fund', '--registry=https://registry.npmjs.org'], app)
     const kit = join(app, 'node_modules', manifest.name)
     assert(!lstatSync(kit).isSymbolicLink(), 'Consumer resolved a workspace link')
-    assert(realpathSync(kit).startsWith(realpathSync(app) + '/'), 'Kit must be installed inside the consumer')
+    assert(realpathSync(kit).startsWith(realpathSync(app) + sep), 'Kit must be installed inside the consumer')
     const lock = JSON.parse(readFileSync(join(app, 'package-lock.json'), 'utf8'))
     const installed = lock.packages[`node_modules/${manifest.name}`]
     assert.equal(installed.version, manifest.version)
@@ -77,9 +85,9 @@ try {
     if (fromRegistry) assert(installed.resolved.startsWith('https://registry.npmjs.org/'))
     // Reuse public contract assertions, with no app shims or TS path aliases.
     cpSync(join(root, 'src/test/public-api.type-test.ts'), join(app, 'public-api.type-test.ts'))
-    const readme = readFileSync(join(root, 'packages/react-strudel-kit/README.md'), 'utf8')
-    for (const [index, block] of [...readme.matchAll(/```(tsx|ts)\n([\s\S]*?)```/g)].entries()) {
-      writeFileSync(join(app, `readme-${index}.${block[1]}`), block[2])
+    const readme = readFileSync(join(kit, 'README.md'), 'utf8')
+    for (const [index, { language, code }] of readmeExamples(readme).entries()) {
+      writeFileSync(join(app, `readme-${index}.${language}`), code)
     }
     // Generated pure sine PCM fixture: no third-party sample or packed test asset.
     const samples = 24000
@@ -95,7 +103,7 @@ try {
     run(process.execPath, [tsc, '-p', 'tsconfig.json'], app)
     run(process.execPath, [tsc, '-p', 'tsconfig.json', '--module', 'NodeNext', '--moduleResolution', 'NodeNext'], app)
     run(process.execPath, [join(app, 'node_modules/vite/bin/vite.js'), 'build'], app)
-    const { preview } = await import(pathToFileURL(join(app, 'node_modules/vite/dist/node/index.js')).href)
+    // Serve only the consumer build. Loading native plugins from its temp tree locks DLLs on Windows.
     const server = await preview({ root: app, configFile: false, logLevel: 'warn', preview: { host: '127.0.0.1', port: 0 } })
     const page = await browser.newPage()
     page.setDefaultTimeout(15_000)
@@ -178,6 +186,6 @@ try {
   process.exitCode = 1
 } finally {
   await browser?.close()
-  if (success) rmSync(work, { recursive: true, force: true })
+  if (success) rmSync(work, { recursive: true, force: true, maxRetries: 4 })
   else console.error(`Failed consumer kept for inspection: ${work}`)
 }
