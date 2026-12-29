@@ -3,6 +3,52 @@ import type { AudioAsset } from './types.js'
 
 const assets = new Map<string, { url: string; ready: Promise<void> }>()
 const MAX_BYTES = 16 * 1024 * 1024
+let encodedBytes = 0
+let decodedBytes = 0
+let availableSlots = 2
+const waiting: Array<() => void> = []
+
+async function prepareSample(id: string, url: string) {
+    if (availableSlots) availableSlots--
+    else await new Promise<void>(resolve => waiting.push(resolve))
+    try {
+        const response = await fetch(url)
+        if (!response.ok) {
+            void response.body?.cancel().catch(() => {})
+            throw new Error(`Asset ${id}: HTTP ${response.status}`)
+        }
+        const sample = await readSample(response)
+        const { module, context } = await getPreparationRuntime()
+        if (encodedBytes + sample.size > 64 * 1024 * 1024) throw new RangeError('Encoded samples exceed 64 MiB')
+        const blob = URL.createObjectURL(sample)
+        encodedBytes += sample.size
+        let reserved = 0
+        try {
+            // Strudel 1.3.0 permanently caches what the decoder returns. Check
+            // PCM size and register here so a rejected buffer never enters that cache.
+            await module.loadBuffer(blob, {
+                async decodeAudioData(bytes) {
+                    const buffer = await context.decodeAudioData(bytes)
+                    const size = buffer.length * buffer.numberOfChannels * Float32Array.BYTES_PER_ELEMENT
+                    if (decodedBytes + size > 128 * 1024 * 1024) throw new RangeError('Decoded samples exceed 128 MiB')
+                    decodedBytes += size
+                    reserved = size
+                    await module.samples({ [id]: [blob] })
+                    return buffer
+                },
+            }, id)
+        } catch (cause) {
+            encodedBytes -= sample.size
+            decodedBytes -= reserved
+            URL.revokeObjectURL(blob)
+            throw cause
+        }
+    } finally {
+        const next = waiting.shift()
+        if (next) next()
+        else availableSlots++
+    }
+}
 
 async function readSample(response: Response) {
     const reader = response.body?.getReader()
@@ -56,19 +102,7 @@ export async function prepareAssets(catalog: readonly AudioAsset[], options: { s
         const url = new URL(asset.url, globalThis.location?.href).href
         const existing = assets.get(asset.id)
         if (existing) return existing.ready
-        const ready = (async () => {
-            const response = await fetch(url)
-            if (!response.ok) throw new Error(`Asset ${asset.id}: HTTP ${response.status}`)
-            const sample = await readSample(response)
-            const { module, context } = await getPreparationRuntime()
-            // A fresh blob URL avoids the runtime's permanently cached failed URL promise.
-            const blob = URL.createObjectURL(sample)
-            try {
-                await module.loadBuffer(blob, context, asset.id)
-                await module.samples({ [asset.id]: [blob] })
-            } catch (cause) { URL.revokeObjectURL(blob); throw cause }
-            // Successful blob URLs belong to this bounded page-lifetime catalog.
-        })().catch((cause: unknown) => { assets.delete(asset.id); throw cause })
+        const ready = prepareSample(asset.id, url).catch((cause: unknown) => { assets.delete(asset.id); throw cause })
         assets.set(asset.id, { url, ready })
         return ready
     })), options.signal)

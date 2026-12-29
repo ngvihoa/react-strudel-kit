@@ -10,6 +10,9 @@
   volume preferences and require a fresh Play request to recover.
 - Add bounded HTTP(S) sample preparation through fetch/decode/registration,
   with deduplication, retry and caller-wait cancellation, without autoplay.
+  Two samples can be prepared concurrently, with catalog limits of 64 MiB
+  encoded and 128 MiB decoded. Oversized responses stop while streaming.
+- Allow a new Play after Stop even when an earlier pattern is still preparing.
 
 ## 0.1.1
 

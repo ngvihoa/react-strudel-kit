@@ -69,7 +69,11 @@ visibility alone, operation status, or cached analyser frames as audio liveness.
 
 Asset preparation supports up to 64 IDs in a page-lifetime catalog, 16 MiB of
 encoded bytes per asset, deduplicated requests and retry after fetch/decode
-failure. An ID cannot be rebound to a different URL. Abort cancels only the
+failure. At most two preparations run across all batches (up to 32 MiB of
+incoming payload). Catalog reservations are limited to 64 MiB of encoded blobs
+and 128 MiB of decoded PCM (frames × channels × 4 bytes). Exceeding a catalog
+budget rejects with RangeError. These limits exclude temporary browser copies
+and peak decoder memory. An ID cannot be rebound to a different URL. Abort cancels only the
 caller wait; shared fetch/decode can complete and cache the asset. Preparation
 may construct a context but does not resume it or schedule sources. Await this
 API before playing named samples; it does not inspect arbitrary raw code for

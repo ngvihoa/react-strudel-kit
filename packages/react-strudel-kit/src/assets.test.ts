@@ -4,9 +4,11 @@ const runtime = vi.hoisted(() => ({ loadBuffer: vi.fn(), samples: vi.fn(), getPr
 vi.mock('./engine.js', () => ({ getPreparationRuntime: runtime.getPreparationRuntime }))
 beforeEach(() => {
     vi.resetModules()
-    runtime.loadBuffer.mockReset().mockResolvedValue({})
+    runtime.loadBuffer.mockReset().mockImplementation((_url, decoder) => decoder.decodeAudioData(new ArrayBuffer(1)))
     runtime.samples.mockReset().mockResolvedValue(undefined)
-    runtime.getPreparationRuntime.mockReset().mockResolvedValue({ module: runtime, context: {} })
+    runtime.getPreparationRuntime.mockReset().mockResolvedValue({ module: runtime, context: {
+        decodeAudioData: vi.fn().mockResolvedValue({ length: 1, numberOfChannels: 1 }),
+    } })
     vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array([1, 2]))))
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:prepared')
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
@@ -14,6 +16,65 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
 describe('bounded asset readiness', () => {
+    it('shares two preparation slots across batches and reserves IDs before queuing', async () => {
+        const { prepareAssets } = await import('./assets')
+        let release!: () => void
+        const busy = new Promise<void>(resolve => { release = resolve })
+        runtime.loadBuffer.mockImplementation(async (_url, decoder) => {
+            await busy
+            return decoder.decodeAudioData(new ArrayBuffer(1))
+        })
+        const list = Array.from({ length: 64 }, (_, i) => ({ id: 'tone' + i, url: 'https://example.test/' + i }))
+        const first = prepareAssets(list.slice(0, 1))
+        const rest = prepareAssets(list.slice(1))
+        await vi.waitFor(() => expect(runtime.loadBuffer).toHaveBeenCalled())
+        expect(fetch).toHaveBeenCalledTimes(2)
+        await expect(prepareAssets([{ id: 'overflow', url: list[0].url }])).rejects.toThrow('64')
+        release()
+        await Promise.all([first, rest])
+        expect(runtime.samples).toHaveBeenCalledTimes(64)
+    })
+
+    it('rejects excess PCM before Strudel caches it and releases the failed reservation', async () => {
+        const { prepareAssets } = await import('./assets')
+        const decodeAudioData = vi.fn()
+            .mockResolvedValueOnce({ length: 16 * 1024 * 1024 - 1, numberOfChannels: 2 })
+            .mockResolvedValueOnce({ length: 2, numberOfChannels: 2 })
+            .mockResolvedValueOnce({ length: 1, numberOfChannels: 2 })
+        runtime.getPreparationRuntime.mockResolvedValue({ module: runtime, context: { decodeAudioData } })
+        const sample = (id: string) => [{ id, url: 'https://example.test/' + id }]
+        await prepareAssets(sample('first'))
+        await expect(prepareAssets(sample('second'))).rejects.toThrow('128 MiB')
+        expect(runtime.samples).toHaveBeenCalledOnce()
+        expect(URL.revokeObjectURL).toHaveBeenCalledOnce()
+        await prepareAssets(sample('second'))
+        expect(runtime.samples).toHaveBeenCalledTimes(2)
+    })
+
+    it('bounds retained encoded bytes across requests', async () => {
+        const { prepareAssets } = await import('./assets')
+        vi.spyOn(Blob.prototype, 'size', 'get').mockReturnValue(16 * 1024 * 1024)
+        const sample = (id: string) => [{ id, url: 'https://example.test/' + id }]
+        for (const id of ['a', 'b', 'c', 'd']) await prepareAssets(sample(id))
+        await expect(prepareAssets(sample('extra'))).rejects.toThrow('64 MiB')
+        expect(runtime.loadBuffer).toHaveBeenCalledTimes(4)
+    })
+
+    it('returns both budgets after failed registration', async () => {
+        const { prepareAssets } = await import('./assets')
+        runtime.getPreparationRuntime.mockResolvedValue({ module: runtime, context: {
+            decodeAudioData: async () => ({ length: 16 * 1024 * 1024, numberOfChannels: 2 }),
+        } })
+        vi.spyOn(Blob.prototype, 'size', 'get').mockReturnValue(16 * 1024 * 1024)
+        const list = [{ id: 'tone', url: 'https://example.test/tone.wav' }]
+        for (let i = 0; i < 4; i++) {
+            runtime.samples.mockRejectedValueOnce(new Error('register failed'))
+            await expect(prepareAssets(list)).rejects.toThrow('register failed')
+        }
+        await prepareAssets(list)
+        expect(URL.revokeObjectURL).toHaveBeenCalledTimes(4)
+    })
+
     it.each([undefined, '100', '20000000'])('stops reading oversized streams with length %s', async length => {
         const { prepareAssets } = await import('./assets')
         let reads = 0
@@ -43,7 +104,11 @@ describe('bounded asset readiness', () => {
     it('deduplicates fetch/decode and registers only after decoding completes', async () => {
         const { prepareAssets } = await import('./assets')
         let decoded!: () => void
-        runtime.loadBuffer.mockReturnValueOnce(new Promise<void>((resolve) => { decoded = resolve }))
+        const pending = new Promise<void>((resolve) => { decoded = resolve })
+        runtime.loadBuffer.mockImplementationOnce(async (_url, decoder) => {
+            await pending
+            return decoder.decodeAudioData(new ArrayBuffer(1))
+        })
         const catalog = [{ id: 'tone_v1', url: 'https://example.test/tone.wav' }]
         const first = prepareAssets(catalog)
         const second = prepareAssets(catalog)
