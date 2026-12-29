@@ -52,7 +52,7 @@ export const audibleParts = (arrangement: Arrangement, mix: MixSettings) => {
 }
 
 /** React control values become a typed pattern, consumed by play()/update(). */
-export const buildMix = (arrangement: Arrangement, mix: MixSettings): PatternExpression => {
+export const buildMix = (arrangement: Arrangement, mix: MixSettings, volumeTarget: 'pattern' | 'output' = 'pattern'): PatternExpression => {
   const parts = audibleParts(arrangement, mix).map((part) => {
     const track = mix.tracks[part.id]
     let pattern = chain(part.pattern, fn('velocity', track.volume / 100))
@@ -60,5 +60,7 @@ export const buildMix = (arrangement: Arrangement, mix: MixSettings): PatternExp
     return pattern
   })
   const combined = parts[0] ? fn('stack', parts[0], ...parts.slice(1)) : fn('silence')
-  return chain(combined, fn('postGain', mix.volume / 100), fn('cpm', mix.bpm / 4))
+  // Standalone lesson snippets include their level. The Playground owns a live output.
+  const leveled = volumeTarget === 'pattern' ? chain(combined, fn('postGain', mix.volume / 100)) : combined
+  return chain(leveled, fn('cpm', mix.bpm / 4))
 }

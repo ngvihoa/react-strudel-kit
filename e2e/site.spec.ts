@@ -332,6 +332,29 @@ for (const route of [ROUTES.reactMixer, ROUTES.controlReact]) test(`${route}: Re
   await expect(status).toHaveText('Ready')
 })
 
+test('Playground recovers only on Play and explains a closed context', async ({ page }) => {
+  await page.addInitScript(() => {
+    const resume = AudioContext.prototype.resume
+    AudioContext.prototype.resume = function () {
+      Object.assign(window, { testContext: this })
+      return resume.call(this)
+    }
+  })
+  await page.goto(ROUTES.playground)
+  const play = page.getByRole('button', { name: 'Play mix' })
+  await play.click()
+  await expect(page.locator('.topbar-note')).toHaveText('Playing')
+  await page.evaluate(() => (window as unknown as { testContext: AudioContext }).testContext.suspend())
+  await expect(page.getByText(/Press Play to start again/)).toBeVisible()
+  await page.evaluate(() => (window as unknown as { testContext: AudioContext }).testContext.resume())
+  await expect(page.locator('.topbar-note')).toHaveText('Audio interrupted')
+  await play.click()
+  await expect(page.locator('.topbar-note')).toHaveText('Playing')
+  await page.evaluate(() => (window as unknown as { testContext: AudioContext }).testContext.close())
+  await expect(page.getByRole('alert')).toContainText('Reload this page')
+  await expect(play).toBeDisabled()
+})
+
 test('first Play resumes audio before a slow runtime download and reuses it afterwards', async ({ page }) => {
   await page.addInitScript(() => {
     const resume = AudioContext.prototype.resume

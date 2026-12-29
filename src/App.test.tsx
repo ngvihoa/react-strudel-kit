@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
+import { useStrudel } from 'react-strudel-kit/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { evaluate, hush } from '@strudel/web'
 import type { PatternExpression } from 'react-strudel-kit'
@@ -60,7 +61,26 @@ describe('interactive React music playground', () => {
     expect(input.root.args).toHaveLength(5)
     expect(evaluate).toHaveBeenCalledWith(expect.stringContaining('.cpm(27.5)'), false)
     expect(evaluate).toHaveBeenCalledWith(expect.stringContaining('.velocity(0.4).s("square")'), false)
-    expect(evaluate).toHaveBeenCalledWith(expect.stringContaining('.postgain(0.6)'), false)
+    expect(evaluate).not.toHaveBeenCalledWith(expect.stringContaining('.postgain('), false)
+  })
+
+  it('changes the output without evaluating again and scopes mute to the mixer', async () => {
+    const { result } = renderHook(() => useStrudel())
+    const app = render(<App />)
+    slider('Master volume', 55)
+    expect(result.current.masterVolume).toBe(0.55)
+    expect(evaluate).not.toHaveBeenCalled()
+    await playMix()
+    slider('Master volume', 0)
+    expect(result.current.masterVolume).toBe(0)
+    expect(evaluate).toHaveBeenCalledOnce()
+    expect(observeUpdate).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Code editor' }))
+    expect(result.current.masterVolume).toBe(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Mixer' }))
+    expect(result.current.masterVolume).toBe(0)
+    app.unmount()
+    expect(result.current.masterVolume).toBe(1)
   })
 
   it('updates tempo, level and sound live without restarting playback', async () => {

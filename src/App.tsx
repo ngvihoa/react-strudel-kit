@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useStrudel } from 'react-strudel-kit/react'
 import type { StrudelInput } from 'react-strudel-kit'
@@ -18,19 +18,30 @@ function App() {
   const { arrangement, mix } = session
   const [mode, setMode] = useState<'mixer' | 'editor'>('mixer')
   const { code, setCode, saveStatus, reset: resetCode } = usePlaygroundCode({ key: 'trudel-playground-code', code: DEFAULT_CODE })
-  const { status, error, play, update, stop } = useStrudel()
+  const { status, error, play, update, stop, setMasterVolume, audioState, interruptionCount } = useStrudel()
+  const [playCount, setPlayCount] = useState<number | null>(null)
+  const closed = audioState === 'closed'
+  const interrupted = playCount !== null && interruptionCount !== playCount
+  useEffect(() => {
+    if (mode === 'mixer') setMasterVolume(mix.volume / 100)
+  }, [mode, mix.volume, setMasterVolume])
+  // A muted mixer must not silence the editor or the next lesson.
+  useEffect(() => {
+    if (mode === 'mixer') return () => setMasterVolume(1, { rampMs: 0 })
+  }, [mode, setMasterVolume])
   const [starting, setStarting] = useState(false)
   const playRequest = useRef(0)
   const editor = useRef<HTMLTextAreaElement>(null)
   const gutter = useRef<HTMLDivElement>(null)
 
   const start = async (input?: StrudelInput) => {
-    if (mode === 'editor' && !code.trim()) return
+    if (closed || (mode === 'editor' && !code.trim())) return
+    setPlayCount(interruptionCount)
     const request = ++playRequest.current
     setStarting(true)
     try {
       const active = sessionRef.current
-      await play(input ?? (mode === 'mixer' ? buildMix(active.arrangement, active.mix) : code))
+      await play(input ?? (mode === 'mixer' ? buildMix(active.arrangement, active.mix, 'output') : code))
     } finally {
       if (request === playRequest.current) setStarting(false)
     }
@@ -38,16 +49,18 @@ function App() {
 
   const stopPlayback = () => {
     playRequest.current++
+    setPlayCount(null)
     setStarting(false)
     stop()
   }
 
-  const changeMix = (change: (current: MixSettings) => MixSettings) => {
+  const changeMix = (change: (current: MixSettings) => MixSettings, volumeOnly = false) => {
     const active = sessionRef.current
     const next = { ...active, mix: change(active.mix) }
     sessionRef.current = next
     setSession(next)
-    const pattern = buildMix(next.arrangement, next.mix)
+    if (volumeOnly) return
+    const pattern = buildMix(next.arrangement, next.mix, 'output')
     if (status === 'playing') void update(pattern)
     else if (starting) void start(pattern)
   }
@@ -94,7 +107,7 @@ function App() {
   }
 
   const audible = audibleParts(arrangement, mix)
-  const statusLabel = starting ? 'Starting audio…' : status === 'playing' ? 'Playing' : status === 'error' ? 'Needs attention' : 'Ready'
+  const statusLabel = closed ? 'Audio closed' : interrupted ? 'Audio interrupted' : starting ? 'Starting audio…' : status === 'playing' ? 'Playing' : status === 'error' ? 'Needs attention' : 'Ready'
 
   return (
     <div className="app-shell" onKeyDown={handleKeyDown}>
@@ -123,7 +136,7 @@ function App() {
 
         <div className="controls-row">
           <div className="button-group">
-            <button className="play-button" type="button" onClick={() => void start()} disabled={mode === 'editor' && !code.trim()}
+            <button className="play-button" type="button" onClick={() => void start()} disabled={closed || (mode === 'editor' && !code.trim())}
               aria-label={mode === 'mixer' ? 'Play mix' : 'Play pattern'} aria-keyshortcuts="Control+Enter Meta+Enter" aria-busy={starting}>
               <span className="play-icon" aria-hidden="true">▶</span>{starting ? 'Starting…' : 'Play'}
             </button>
@@ -132,6 +145,9 @@ function App() {
           </div>
           <p className="shortcut"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd> to play · <kbd>Esc</kbd> to stop</p>
         </div>
+
+        {closed ? <p role="alert">Audio is closed. Reload this page to enable playback.</p>
+          : interrupted && <p role="status">Audio was interrupted. Press Play to start again.</p>}
 
         {mode === 'mixer' ? <>
           <p className="playback-hint">{status === 'playing' ? 'Your changes are live. Try taking out the melody or soloing the bass.' : 'Press Play, then change the sound as it runs. Start with your device volume low.'}</p>
@@ -145,7 +161,7 @@ function App() {
             <div className="range-control">
               <label htmlFor="master-volume">Master volume <output htmlFor="master-volume">{mix.volume}%</output></label>
               <input id="master-volume" type="range" min="0" max="100" step="1" value={mix.volume} aria-label="Master volume" aria-valuetext={`${mix.volume} percent`}
-                onChange={(event) => changeMix((current) => ({ ...current, volume: Number(event.target.value) }))} />
+                onChange={(event) => changeMix((current) => ({ ...current, volume: Number(event.target.value) }), true)} />
               <div className="range-limits"><span>Quiet</span><span>Loud</span></div>
             </div>
           </div>
@@ -171,7 +187,7 @@ function App() {
           </div>
           <p className="editor-help" id="editor-help">{!code.trim() ? 'Enter a pattern to play. ' : 'Press Play to apply your edits. '}{saveStatus === 'unavailable' ? 'Storage is unavailable; copy your code before leaving.' : 'Your draft is kept when you return to the mixer.'}</p>
         </>}
-        {error && <div className="error-box" id="pattern-error" role="alert"><p>{error.message}</p><p>Press Play to try again. Check your code or browser audio permissions if it still fails.</p></div>}
+        {error && !closed && <div className="error-box" id="pattern-error" role="alert"><p>{error.message}</p><p>Press Play to try again. Check your code or browser audio permissions if it still fails.</p></div>}
       </section>
     </div>
   )
