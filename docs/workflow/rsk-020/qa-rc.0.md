@@ -130,6 +130,24 @@ Cứ 10 vòng, kiểm tra suspend, đổi âm lượng, resume và Play lại. B
 không thay đổi graph đầu ra của ứng viên ngoài nhánh AnalyserNode dùng
 để quan sát tín hiệu. Tệp `artifacts/audio-hour.json` ghi mỗi vòng.
 
+### Đối chứng bộ nhớ
+
+`node scripts/audio-memory.mjs` trên Chromium 156.0.8078.4 Windows chạy
+200 vòng × 3 lượt Play/Stop cho mỗi chế độ. Dùng CDP yêu cầu thu gom rác
+mỗi 25 vòng và sau khi để yên 12 giây. Phép đo độc lập này không ép thu
+gom rác trong phiên 60 phút. Dữ liệu ở `artifacts/audio-memory.json`.
+
+| Chế độ | Heap đầu (byte) | Vòng 150 | Vòng 200 | Sau 12 giây |
+| --- | ---: | ---: | ---: | ---: |
+| Không gắn bộ đo audio | 4.309.872 | 5.782.408 | 5.845.732 | 5.746.128 |
+| Có bộ đo audio | 4.334.552 | 5.823.476 | 5.882.944 | 5.787.972 |
+
+Hai chế độ đều có 61 DOM node ở mọi mẫu và trở về 7 AudioHandlers,
+177 JSEventListeners sau khi nghỉ. Heap sau nghỉ cao hơn ban đầu khoảng
+1,4 MiB ở cả hai chế độ. Tăng trưởng chậm lại trong 50 vòng cuối, chênh
+lệch sau nghỉ giữa hai chế độ là 41.844 byte. Chưa đủ để kết luận không
+có rò rỉ, đặc biệt với bộ nhớ ngoài JS heap.
+
 ## Kiểm tra trên thiết bị thật
 
 Ngày 2026-12-29, người dùng mở bản consumer trên iPad qua Wi-Fi và xác nhận

@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs'
 
 // Keep the time series alongside the raw run. Heap growth needs a human review.
 const read = name => JSON.parse(readFileSync('artifacts/' + name + '.json', 'utf8'))
-const report = read('audio-hour')
 const pkg = read('package-validation')
+const report = read('audio-hour-' + pkg.version)
 assert.equal(report.mode, 'hour')
 assert.equal(report.package.integrity, pkg.integrity)
 assert.equal(report.package.sourceCommit, pkg.sourceCommit)

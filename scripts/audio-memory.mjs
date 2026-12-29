@@ -17,12 +17,40 @@ const server = await preview({
   root: resolve('artifacts', pkg.consumer), configFile: false,
   preview: { host: '127.0.0.1', port: 0 },
 })
+const profile = process.argv.includes('--profile')
+const output = `artifacts/audio-${profile ? 'profile' : 'memory'}-${pkg.version}.json`
 const results = { sourceCommit: pkg.sourceCommit, integrity: pkg.integrity, rows: [], errors: [] }
+
+// Save aggregate counts and shallow sizes only. Discard the raw heap after each measurement.
+async function census(cdp) {
+  const chunks = []
+  const receive = ({ chunk }) => chunks.push(chunk)
+  cdp.on('HeapProfiler.addHeapSnapshotChunk', receive)
+  try {
+    await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false })
+  } finally {
+    cdp.off('HeapProfiler.addHeapSnapshotChunk', receive)
+  }
+  const { snapshot, nodes, strings } = JSON.parse(chunks.join(''))
+  const fields = snapshot.meta.node_fields
+  const type = fields.indexOf('type')
+  const name = fields.indexOf('name')
+  const size = fields.indexOf('self_size')
+  const groups = {}
+  for (let i = 0; i < nodes.length; i += fields.length) {
+    const kind = snapshot.meta.node_types[type][nodes[i + type]]
+    const key = ['native', 'object'].includes(kind) ? kind + '/' + strings[nodes[i + name]] : kind
+    const entry = groups[key] ??= { count: 0, bytes: 0 }
+    entry.count++
+    entry.bytes += nodes[i + size]
+  }
+  return groups
+}
 let browser
 try {
   browser = await chromium.launch({ args: ['--mute-audio'] })
   results.browser = browser.version()
-  for (const probe of [false, true]) {
+  for (const probe of profile ? [true] : [false, true]) {
     const page = await browser.newPage()
     page.on('pageerror', error => results.errors.push(error.message))
     if (probe) await installOutputProbe(page)
@@ -36,16 +64,22 @@ try {
       const counters = Object.fromEntries(metrics.filter(({ name }) =>
         ['Nodes', 'Documents', 'JSEventListeners', 'AudioHandlers'].includes(name)
       ).map(({ name, value }) => [name, value]))
-      results.rows.push({ probe, iteration, usedSize, embedderHeapUsedSize, backingStorageSize, ...counters })
-      writeFileSync('artifacts/audio-memory.json', JSON.stringify(results, null, 2))
+      const groups = profile ? await census(cdp) : undefined
+      results.rows.push({ probe, iteration, usedSize, embedderHeapUsedSize, backingStorageSize, ...counters, groups })
+      writeFileSync(output, JSON.stringify(results, null, 2))
     }
     await page.getByRole('button', { name: 'High tone' }).click()
     await expect(page.getByLabel('Playback')).toHaveText('playing')
     await page.getByRole('button', { name: 'Stop' }).click()
     await expect(page.getByLabel('Playback')).toHaveText('idle')
-    for (let i = 0; i < 200; i++) {
-      if (i % 25 === 0) await measure(i)
-      await page.evaluate(async () => {
+    const iterations = profile ? 750 : 200
+    for (let i = 0; i < iterations; i++) {
+      if (profile && [50, 250, 500].includes(i)) {
+        await page.waitForTimeout(23000)
+        await measure(i)
+      }
+      if (!profile && i % 25 === 0) await measure(i)
+      await page.evaluate(async profile => {
         const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
         const click = name => Array.from(document.querySelectorAll('button')).find(el => el.textContent === name).click()
         const check = async status => {
@@ -56,25 +90,25 @@ try {
             await pause(20)
           }
         }
-        for (const name of ['High tone', 'Silent pattern', 'High tone']) {
+        for (const name of [profile ? 'Long tone' : 'High tone', 'Silent pattern', 'High tone']) {
           click(name)
-          await pause(100)
+          await pause(profile ? 300 : 100)
           await check('playing')
-          if (name === 'High tone') {
+          if (name !== 'Silent pattern') {
             click('Master half')
             click('Master full')
             click('Update')
-            await pause(40)
+            await pause(profile ? 250 : 40)
           }
           click('Stop')
           await pause(40)
           await check('idle')
         }
-      })
+      }, profile)
     }
-    await measure(200)
-    await page.waitForTimeout(12000)
-    await measure('settled')
+    if (!profile) await measure(iterations)
+    await page.waitForTimeout(profile ? 23000 : 12000)
+    await measure(profile ? iterations : 'settled')
     await page.close()
     assert.deepEqual(results.errors, [])
   }

@@ -22,7 +22,7 @@ const server = await preview({
 const url = 'http://127.0.0.1:' + server.httpServer.address().port
 const report = { mode, package: pkg, started: new Date().toISOString(), platform: process.platform, browsers: [] }
 const selected = process.argv[3]
-const suffix = mode === 'matrix' ? '-' + [process.platform, selected].filter(Boolean).join('-') : ''
+const suffix = '-' + [pkg.version, mode === 'matrix' && process.platform, selected].filter(Boolean).join('-')
 const save = () => writeFileSync(join(artifacts, 'audio-' + mode + suffix + '.json'), JSON.stringify(report, null, 2) + '\n')
 
 async function run(type) {
