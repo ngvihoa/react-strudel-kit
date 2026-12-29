@@ -78,8 +78,9 @@ Kết quả này gắn với commit đã nêu; release candidate có thay đổi
   so với `0.1.1`; ghi migration notes cho người tích hợp.
 - [ ] Nghe Play/Stop, thay pattern và volume ramps, nhất là tiếng giữ lâu và
   reverb; ghi nhận click/pop thay vì suy luận từ phép đo silence.
-- [ ] Chạy phiên 60 phút và lặp Play/Stop/thay pattern; theo dõi context, output,
-  nguồn còn chạy, bộ nhớ và catalog sample có giới hạn.
+- [x] [Phiên 60 phút RC.1](workflow/rsk-020/qa-rc.1.md#phiên-60-phút) đạt
+  367 vòng và 36 lần ngắt, đã rà context, output, nguồn và JS heap.
+  Ngân sách sample được kiểm tra riêng bằng unit test và consumer.
 - [ ] Thử sleep/lock và rút/đổi thiết bị audio; ghi trạng thái quan sát được,
   lỗi và cách người dùng phục hồi. Hiện chưa chứng nhận các tình huống này.
 - [ ] Ghi phạm vi browser/device dự kiến hỗ trợ và kiểm chứng Safari/Firefox,

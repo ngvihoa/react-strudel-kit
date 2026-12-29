@@ -82,6 +82,37 @@ Safari. Không thay đổi số kênh trong bộ đo. Ma trận tổng thể ch�
 
 ### Phiên 60 phút
 
+**Đạt RSK-005.** Ngày 29/12/2026, 21:58:50–22:58:59 ICT. Thời gian
+đo trong vòng lặp là 3.606.953 ms. Hoàn thành 367 vòng và 36 lần
+suspend/resume, không có lỗi. Báo cáo `artifacts/audio-hour-0.2.0-rc.1.json`
+khớp SHA và integrity nêu trên. Script tổng hợp trả mã 0.
+
+Mọi mẫu đều có một context realtime đã nối đầu ra. Sau cả hai lần Stop
+trong mỗi vòng, không còn đường phát âm nào nối tới destination. Không
+phát hiện âm cũ khi mở pattern im lặng hoặc đổi sang nốt cao. Có tổng
+cộng 51 kết nối hẹn giờ im lặng tại thời điểm lấy mẫu, tất cả đều vượt
+qua kiểm tra ngắt trong 300 ms. Một số nguồn vẫn chạy đến hết trong im
+lặng, tối đa 4 sau Stop và 5 tại thời điểm lấy mẫu đang phát.
+
+| Phút | Vòng | JS heap thấp nhất (byte) | JS heap cao nhất (byte) | Nguồn sau Stop |
+| --- | ---: | ---: | ---: | ---: |
+| 0–10 | 60 | 6.622.544 | 14.818.396 | 2–4 |
+| 10–20 | 61 | 7.068.408 | 9.300.056 | 3–4 |
+| 20–30 | 61 | 7.648.184 | 9.472.052 | 3–4 |
+| 30–40 | 61 | 7.659.576 | 9.504.504 | 3–4 |
+| 40–50 | 62 | 7.589.908 | 9.734.152 | 3–4 |
+| 50–hết | 62 | 7.706.924 | 9.740.080 | 3–4 |
+
+Mức heap thấp nhất tăng trong 20 phút đầu, sau đó dao động trong khoảng
+7,59–7,71 MB. Đỉnh từng khoảng sau 10 phút đầu vẫn tăng nhẹ. Đối chiếu
+phép đo riêng `node scripts/audio-memory.mjs --profile` trên cùng RC.1
+đã lưu lúc tạm dừng, sau thu gom rác có 4 WorkletPendingTasks và 16 Promise
+ở cả ba mốc 50, 250 và 500 vòng. Không ghi nhận lại đà tăng số tác vụ
+worklet của RC.0. Phép đo riêng chưa tới 750 vòng. Không kết luận về
+rò rỉ bộ nhớ native từ các số liệu này.
+
+#### Cách đo
+
 Lần đo lúc 16:17:35 ICT tạm dừng ở 29 phút 21 giây, 179 vòng và
 17 lần gián đoạn. Đã lưu riêng [checkpoint](checkpoint.md).
 
@@ -113,3 +144,34 @@ phát WAV. Chưa ghi nhận phiên bản iPadOS và trình duyệt.
 Chưa thử Safari trên macOS, iPhone và Chrome trên Android theo
 [các bước nghe](qa-rc.0.md#kiểm-tra-trên-thiết-bị-thật). Chưa có GitHub
 Actions cho revision này. Không mở rộng cam kết hỗ trợ.
+
+## Review và kết luận RSK-009b
+
+Tự rà soát thay đổi từ `4ad175d` đến `cc7147b`, đối chiếu
+[đặc tả v1](spec-v1.md) và [kế hoạch v1](tickets-v1.md).
+
+**Quy ước repository — đạt, 0 vi phạm.** Đã rà nội dung tarball, cách
+lấy ví dụ từ mã nguồn, chuyển trang, giữ nháp và giới hạn khởi động
+audio từ thao tác người dùng. Không có thay đổi runtime sau ứng viên.
+
+**Nghiệm thu theo đặc tả — chưa đạt.** Còn 1 lỗi mức cao và 1 nhóm bằng
+chứng bắt buộc chưa đủ, theo mục kiểm chứng audio ở dòng 60–63.
+
+1. RSK-006a. WebKit Linux lỗi ngay lần Play đầu. Đường gọi từ
+   [engine.ts](../../../packages/react-strudel-kit/src/engine.ts#L51)
+   tới [audio-output.ts](../../../packages/react-strudel-kit/src/audio-output.ts#L43)
+   khởi tạo controller của Superdough khi số kênh tối đa là 0. Cần xử lý
+   tương thích hoặc xác định rõ phạm vi hỗ trợ trước khi phát hành.
+2. RSK-006b. iPad mới xác nhận được playback cơ bản. Cần kết quả phục hồi
+   sau khóa và đổi đầu ra trên thiết bị thật, cùng các nền tảng còn thiếu.
+
+Giới hạn RSK-002 vẫn áp dụng. Bỏ lần chuẩn bị cũ cho phép pattern mới
+phát. Không thể hủy tác dụng phụ của JavaScript tùy ý trong
+[`repl.evaluate`](../../../packages/react-strudel-kit/src/engine.ts#L44)
+trên global Strudel. Không suy rộng sang tình huống treo ở khởi tạo
+hoặc khởi động scheduler.
+
+**Chưa phát hành RC.1.** Báo cáo sẵn sàng đã hoàn tất với kết luận chưa
+đủ điều kiện. Nếu thay runtime, đóng gói phiên bản mới và kiểm tra lại.
+Chỉ phát hành khi có yêu cầu riêng, dùng đúng tarball đã xác minh với
+tag `next`, kiểm tra lại registry và giữ nguyên `latest`.
