@@ -67,7 +67,7 @@ export function HomePage() {
             {(Object.keys(SESSIONS) as (keyof typeof SESSIONS)[]).map((key) => <button type="button" key={key} aria-pressed={style === key} onClick={() => setStyle(key)}>{SESSIONS[key].name}</button>)}
           </div>
           <div className="session-record" aria-hidden="true"><div><img src={logo} alt="" width={82} height={26} /></div></div>
-          <Player id="landing-session" title={session.title} pattern={pattern} caption={session.description} headingLevel={3}>
+          <Player canOpen={false} id="landing-session" title={session.title} pattern={pattern} caption={session.description} headingLevel={3}>
             <ParamSlider label="Listening level" unit="%" value={Math.round(level * 100)} min={0} max={100} step={1} onChange={(value) => setLevel(value / 100)} />
           </Player>
           <a className="session-source-link" href={href(session.path)}>Explore this arrangement <span aria-hidden="true">↗</span></a>

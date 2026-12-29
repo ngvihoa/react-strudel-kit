@@ -1,6 +1,6 @@
 # RSK-010b · Mở mọi ví dụ có pattern chạy được từ Learn, Cookbook và Examples
 
-Status: draft
+Status: in-progress
 
 Blocked by: RSK-010a
 
@@ -18,3 +18,5 @@ Dùng lại luồng giữ nháp đã kiểm chứng ở 010a cho các khối có
 Áp dụng các yêu cầu chung trong kế hoạch v1.
 
 ## Comments
+
+5 test Vitest cho Learn, Cookbook, Examples và storage đạt. Đã bổ sung kiểm tra nút ở mọi Player trong các bài và hai đoạn pattern đứng riêng (Tempo, House hook). Đang chạy toàn bộ E2E cho 4 kích thước.

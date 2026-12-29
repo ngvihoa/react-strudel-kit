@@ -5,7 +5,7 @@ import { FIRST_SONG_STEPS, TUNE_DEFAULTS, myTune } from '../../content/firstSong
 import type { TuneSettings, TuneSlot } from '../../content/firstSong'
 import { sourceRegion } from '../../content/source'
 import { WAVEFORMS } from '../../mixer'
-import { Callout, CodeBlock, DocsLayout, PageHeader, Pager, ParamSelect, ParamSlider, Player } from '../components'
+import { Callout, CodeBlock, DocsLayout, OpenInPlayground, PageHeader, Pager, ParamSelect, ParamSlider, Player } from '../components'
 import { ROUTES, href } from '../router'
 
 const code = (region: string) => sourceRegion(source, region)
@@ -60,6 +60,7 @@ const STEPS: readonly Step[] = [
     <p>Every example so far has played at the same speed: one bar every two seconds. That comes from <code>cpm</code>,
       cycles per minute. On this page one cycle is one bar.</p>
     <CodeBlock source={code('tempo')} pattern={FIRST_SONG_STEPS.withTempo} />
+    <OpenInPlayground pattern={FIRST_SONG_STEPS.withTempo} />
     <p>Musicians count beats per minute (BPM) instead. With four beats in a bar, divide BPM by 4 to get <code>cpm</code>:
       120 BPM is 30 cpm. Raise <code>cpm</code> and the whole pattern speeds up; the shares stay in proportion.</p>
   </> },

@@ -142,6 +142,11 @@ for (const width of [375, 768, 1440, 1920]) {
       expect(await page.locator('.site-main').evaluate((element) => element.getBoundingClientRect().width)).toBeLessThanOrEqual(1280)
       const links = await page.locator('a[href^="/"]').evaluateAll((elements) => elements.map((element) => element.getAttribute('href')!))
       expect(links.every((link) => routes.includes(link as typeof routes[number]))).toBe(true)
+      if (route !== ROUTES.home) {
+        await expect(page.locator('.player:not(:has(.open-playground))')).toHaveCount(0)
+        const extra = route === ROUTES.firstSong || route === ROUTES.house ? 1 : 0
+        await expect(page.locator('.open-playground')).toHaveCount(await page.locator('.player').count() + extra)
+      }
     }
     for (const route of [...routes.filter((path) => path.startsWith('/learn/')), ROUTES.kick]) {
       await go(page, route)

@@ -18,7 +18,7 @@ import { FOUR_ON_THE_FLOOR, offBeatHats, offBeatHatsRepeat } from '../../content
 import { HI_HAT_ACCENTS } from '../../content/examples/hiHatAccents'
 import { twinkle, twinkleDetached } from '../../content/examples/simpleMelody'
 import { ROUTES } from '../router'
-import { CodeBlock } from '../components'
+import { OpenInPlayground, CodeBlock } from '../components'
 import { sourceRegion } from '../../content/source'
 import { ExampleArticle } from '../templates'
 import type { ExampleArticleConfig } from '../templates'
@@ -290,6 +290,7 @@ const HOUSE_PAGE: ExampleArticleConfig = {
       <p>The hook is two bars long and the chords four, so the hook plays twice per chord cycle. Parts of different lengths
         loop independently: each <code>cat</code> picks its bar from the cycle count on its own.</p>
       <CodeBlock source={sourceRegion(houseSource, 'hook')} pattern={HOUSE.hook} label="The hook" />
+      <OpenInPlayground pattern={HOUSE.hook} />
     </> },
   ],
   previous: { label: 'Lo-fi loop', path: ROUTES.lofi },

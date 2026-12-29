@@ -48,6 +48,16 @@ describe('learning site template', () => {
     }
   })
 
+  it.each(['/learn/first-song', '/examples/simple-melody', '/cookbook/bass'])('opens the first playable output on %s', path => {
+    go(path)
+    render(<Site />)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Strudel output' })[0])
+    const output = document.querySelector('.code-block:has(.code-tabs) pre code')?.textContent
+    fireEvent.click(screen.getAllByRole('button', { name: 'Open in Playground' })[0])
+    expect(screen.getByRole('textbox')).toHaveValue(output)
+    expect(evaluate).not.toHaveBeenCalled()
+  })
+
   it('opens the landing page by default and links the shared Docs area', () => {
     render(<Site />)
     expect(screen.getByRole('heading', { name: 'Make music with React.' })).toBeInTheDocument()
