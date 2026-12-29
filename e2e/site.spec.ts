@@ -332,6 +332,38 @@ for (const route of [ROUTES.reactMixer, ROUTES.controlReact]) test(`${route}: Re
   await expect(status).toHaveText('Ready')
 })
 
+test('late Strudel evaluation cannot replace a fresh pattern after Stop', async ({ page }) => {
+  await page.goto(ROUTES.playground)
+  await page.getByRole('button', { name: 'Code editor' }).click()
+  const editor = page.getByRole('textbox')
+  const play = page.getByRole('button', { name: 'Play pattern' })
+  await page.evaluate(() => {
+    const notes: number[] = []
+    const start = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (...args) {
+      notes.push(this.frequency.value)
+      return start.apply(this, args)
+    }
+    Object.assign(window, { notes, holdPattern: () => new Promise(resolve => {
+      Object.assign(window, { finishPattern: () => resolve(undefined) })
+    }) })
+  })
+  await editor.fill('await window.holdPattern()\nnote("c2").s("sine")')
+  await play.click()
+  await page.waitForFunction(() => 'finishPattern' in window, undefined, { timeout: 5000 })
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await editor.fill('note("a4*8").s("sine")')
+  await play.click()
+  await expect(page.locator('.topbar-note')).toHaveText('Playing')
+  const frequencies = () => page.evaluate(() => (window as unknown as { notes: number[] }).notes)
+  await expect.poll(async () => (await frequencies()).length).toBeGreaterThan(0)
+  const before = (await frequencies()).length
+  await page.evaluate(() => (window as unknown as { finishPattern: () => void }).finishPattern())
+  await expect.poll(async () => (await frequencies()).length).toBeGreaterThan(before + 3)
+  expect((await frequencies()).every(hz => Math.abs(hz - 440) < 1)).toBe(true)
+  await expect(page.locator('.topbar-note')).toHaveText('Playing')
+})
+
 test('Playground recovers only on Play and explains a closed context', async ({ page }) => {
   await page.addInitScript(() => {
     const resume = AudioContext.prototype.resume

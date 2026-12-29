@@ -95,8 +95,13 @@ AudioContext immediately, then gives that same context to Strudel through its
 
 Requests are serialized. A newer request supersedes older pending requests;
 only the current request may start playback. Stop also cancels a pending audio
-resume, allowing a fresh gesture to try again. Evaluation already in progress
-must settle before another evaluation can use the same engine. A scheduler start
+resume, allowing a fresh gesture to try again. Stop, interruption, final unmount
+or replacement Play during preparation discard that REPL. The next Play can
+prepare on a fresh scheduler in the same context without waiting for the old one.
+Only use trusted code. Strudel shares global functions and pattern methods across
+REPLs. Cancellation cannot undo arbitrary JavaScript, including delayed calls to
+global tempo setters or native playback methods. Prefer returning a pattern and
+preparing external assets separately. A scheduler start
 that settles after cancellation is stopped again.
 
 Live updates share that queue and cancellation revision. They prepare a new

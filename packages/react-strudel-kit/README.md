@@ -77,6 +77,10 @@ retires that output; subsequent Play uses a fresh output so old voices cannot
 return when volume rises. Old sources can finish inaudibly. Direct custom audio
 outputs created outside Superdough are outside this contract.
 
+Use trusted code only. Stop discards a pending pattern preparation so a new
+Play can proceed. It cannot cancel side effects of arbitrary JavaScript such
+as delayed calls to Strudel's shared tempo controls or native playback methods.
+
 An observed interruption stops scheduling and cancels pending playback. It does
 not automatically resume when the context returns to running; request Play from
 a fresh gesture. A closed context requires reloading the page. `status` still

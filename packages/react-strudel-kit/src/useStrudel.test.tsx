@@ -63,8 +63,13 @@ it('releases a pending preparation on interruption without restarting on resume'
         await updating
     })
     expect(player.result.current.status).toBe('idle')
+    const fresh = { state: {}, evaluate: vi.fn(), setPattern: vi.fn(), start: vi.fn(), stop: vi.fn() }
+    vi.mocked(initStrudel).mockResolvedValueOnce(fresh)
     await act(() => player.result.current.play('note("e3")'))
-    release()
+    await act(async () => { release() })
+    expect(fresh.evaluate).toHaveBeenCalledExactlyOnceWith('note("e3")', false)
+    expect(fresh.stop).not.toHaveBeenCalled()
+    expect(player.result.current.error).toBeNull()
     expect(player.result.current.status).toBe('playing')
     player.unmount()
 })

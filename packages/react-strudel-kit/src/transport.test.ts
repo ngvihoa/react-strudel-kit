@@ -115,7 +115,7 @@ describe('shared transport lifecycle', () => {
         expect(guarded.getSnapshot()).toMatchObject({ status: 'error', error: { code: 'transport' } })
     })
 
-    it('serializes pending evaluation and only starts the latest Play', async () => {
+    it('skips superseded requests and only starts the latest Play', async () => {
         const preparation = deferred<void>()
         vi.mocked(engine.prepare).mockReturnValueOnce(preparation.promise)
         transport.subscribe(vi.fn())
@@ -124,6 +124,7 @@ describe('shared transport lifecycle', () => {
         const second = transport.play('second')
         const latest = transport.play('latest')
         expect(engine.prepare).toHaveBeenCalledTimes(1)
+        await vi.waitFor(() => expect(engine.start).toHaveBeenCalledOnce())
         preparation.resolve()
         await Promise.all([first, second, latest])
         expect(vi.mocked(engine.prepare).mock.calls.map(([input]) => input)).toEqual(['first', 'latest'])
@@ -158,6 +159,8 @@ describe('shared transport lifecycle', () => {
 
     it.each([
         ['play', 'stop', 'resolve'], ['play', 'unmount', 'reject'],
+        ['play', 'stop', 'reject'], ['play', 'unmount', 'resolve'],
+        ['update', 'stop', 'resolve'], ['update', 'unmount', 'reject'],
         ['update', 'stop', 'reject'], ['update', 'unmount', 'resolve'],
     ] as const)('isolates pending %s after %s even on late %s', async (method, action, outcome) => {
         const remove = transport.subscribe(vi.fn())
@@ -166,6 +169,8 @@ describe('shared transport lifecycle', () => {
         vi.mocked(engine.prepare).mockReturnValueOnce(blocked.promise)
         const old = transport[method]('blocked')
         await vi.waitFor(() => expect(engine.prepare).toHaveBeenCalledWith('blocked'))
+        const queued = transport.update('queued')
+        vi.mocked(engine.start).mockClear()
         if (action === 'stop') transport.stop()
         else {
             remove()
@@ -175,11 +180,14 @@ describe('shared transport lifecycle', () => {
         createEngine.mockResolvedValueOnce(fresh)
         const playing = transport.play('fresh')
         await vi.waitFor(() => expect(fresh.start).toHaveBeenCalledOnce())
-        await Promise.all([old, playing])
+        await Promise.all([old, queued, playing])
         if (outcome === 'reject') blocked.reject(new Error('late error'))
         else blocked.resolve()
         await Promise.resolve()
         expect(fresh.prepare).toHaveBeenCalledExactlyOnceWith('fresh')
+        expect(engine.prepare).not.toHaveBeenCalledWith('queued')
+        expect(engine.stop).toHaveBeenCalled()
+        expect(engine.start).not.toHaveBeenCalled()
         expect(fresh.stop).not.toHaveBeenCalled()
         expect(transport.getSnapshot()).toEqual({ status: 'playing', error: null })
     })

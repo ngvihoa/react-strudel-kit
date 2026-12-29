@@ -62,8 +62,7 @@ export const createTransport = (dependencies: Dependencies) => {
         }
     }
 
-    const stop = () => {
-        revision++
+    const interrupt = () => {
         cancelReadiness()
         const error = stopEngine()
         if (cancelPreparation) {
@@ -72,15 +71,20 @@ export const createTransport = (dependencies: Dependencies) => {
             engine = undefined
             initializing = undefined
         }
+        return error
+    }
+
+    const stop = () => {
+        revision++
+        const error = interrupt()
         publish(error ? { status: 'error', error } : idle)
     }
 
     const play = async (input: StrudelInput) => {
         if (!listeners.size) return
         const request = ++revision
-        cancelReadiness()
         const current = () => revision === request && listeners.size > 0
-        const stopError = stopEngine()
+        const stopError = interrupt()
         if (stopError) {
             publish({ status: 'error', error: stopError })
             return
