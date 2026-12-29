@@ -140,8 +140,12 @@ for (const width of [375, 768, 1440, 1920]) {
       await page.evaluate(() => document.fonts.ready)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
       expect(await page.locator('.site-main').evaluate((element) => element.getBoundingClientRect().width)).toBeLessThanOrEqual(1280)
-      const links = await page.locator('a[href^="/"]').evaluateAll((elements) => elements.map((element) => element.getAttribute('href')!))
-      expect(links.every((link) => routes.includes(link as typeof routes[number]))).toBe(true)
+      const links = await page.locator('a[href^="/"]').evaluateAll(elements =>
+        elements.map(link => ({ href: link.getAttribute('href')!, download: link.hasAttribute('download') })))
+      const unknown = links.filter(link => link.download
+        ? link.href !== '/chime.wav'
+        : !routes.includes(link.href as typeof routes[number]))
+      expect(unknown, route).toEqual([])
       if (route !== ROUTES.home) {
         await expect(page.locator('.player:not(:has(.open-playground))')).toHaveCount(0)
         const extra = route === ROUTES.firstSong || route === ROUTES.house ? 1 : 0
@@ -197,6 +201,9 @@ test('API prepares a real WAV without autoplay and recovers only on a new gestur
   await page.goto(ROUTES.api)
   const demo = page.getByRole('group', { name: 'Audio clock example' })
   const prepare = demo.getByRole('button', { name: 'Prepare sample' })
+  const download = page.getByRole('link', { name: 'chime.wav' })
+  await expect(download).toHaveAttribute('download', '')
+  await expect(download).toHaveAttribute('href', '/chime.wav')
   const play = demo.getByRole('button', { name: 'Play sample' })
   const probe = await page.evaluateHandle(() =>
     (window as unknown as { sampleProbe: { starts: number, context: AudioContext } }).sampleProbe)
