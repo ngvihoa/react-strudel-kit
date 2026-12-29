@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "tracker": "local",
+  "docs": {
+    "tasks": "docs/workflow",
+    "wiki": "docs/wiki"
+  },
+  "execution": {
+    "provider": "inherit",
+    "model": "inherit",
+    "delegation": "disabled",
+    "concurrency": 1,
+    "review_attempts": 2,
+    "repair_attempts": 2
+  },
+  "review": {
+    "independent": false
+  },
+  "qa": [
+    {
+      "id": "lint",
+      "kind": "command",
+      "command": "npm run lint",
+      "required": true
+    },
+    {
+      "id": "typecheck",
+      "kind": "command",
+      "command": "npm run typecheck",
+      "required": true
+    },
+    {
+      "id": "unit",
+      "kind": "command",
+      "command": "npm test -- --run",
+      "required": true
+    },
+    {
+      "id": "build",
+      "kind": "command",
+      "command": "npm run build",
+      "required": true
+    },
+    {
+      "id": "audit",
+      "kind": "command",
+      "command": "npm audit --audit-level=high",
+      "required": true
+    },
+    {
+      "id": "audit-production",
+      "kind": "command",
+      "command": "npm audit --omit=dev",
+      "required": true
+    },
+    {
+      "id": "package",
+      "kind": "command",
+      "command": "npm run test:package",
+      "required": true
+    },
+    {
+      "id": "site",
+      "kind": "browser",
+      "command": "npm run test:e2e",
+      "required": true
+    },
+    {
+      "id": "audio-stability",
+      "kind": "human",
+      "command": "Review the 60-minute playback run for context and output counts, memory trends, errors and silence after Stop per docs/release-0.2.0.md.",
+      "required": true
+    },
+    {
+      "id": "audio-devices",
+      "kind": "device",
+      "command": "Record browser and device coverage, listening, interruption and recovery results and any unverified environments per docs/release-0.2.0.md.",
+      "required": true
+    }
+  ],
+  "capabilities": {
+    "npm": {
+      "status": "verified",
+      "evidence": "2026-12-29: lint, typecheck, 203 tests and build passed at 4ad175d."
+    },
+    "chromium": {
+      "status": "verified",
+      "evidence": "2026-12-29: 58 Playwright tests passed at 4ad175d."
+    },
+    "windows-package-validation": {
+      "status": "unavailable",
+      "evidence": "2026-12-29: unmodified npm run test:package failed with spawnSync npm ENOENT at 4ad175d."
+    },
+    "audio-devices": {
+      "status": "configured",
+      "evidence": "2026-12-29: manual checks defined. Physical device results pending."
+    }
+  },
+  "permissions": {
+    "issue_updates": false,
+    "pr_comments": false,
+    "notifications": []
+  },
+  "ship": {
+    "action": "unconfigured",
+    "target": "",
+    "command": ""
+  },
+  "maintenance": {
+    "enabled": false,
+    "timezone": "Asia/Ho_Chi_Minh",
+    "weekdays": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "start": "07:30",
+    "end": "19:00",
+    "interval_minutes": 60,
+    "repairs": [],
+    "outside_hours": false
+  }
+}
