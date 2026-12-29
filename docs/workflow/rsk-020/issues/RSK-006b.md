@@ -6,18 +6,21 @@ Blocked by: RSK-009a
 
 Nguồn: [Đặc tả v1](../spec-v1.md) · [Kế hoạch v1](../tickets-v1.md)
 
-## Phạm vi và kết quả
+## Phạm vi v1.1
 
-Đánh giá Safari thật, iOS và Android bằng đúng ứng viên. Ghi kết quả độc lập với kiểm thử trình duyệt tự động.
+Ngày 29/12/2026, chủ dự án điều chỉnh riêng RSK-006b xuống **một thiết bị thật**. Dùng iPad hiện có qua Wi-Fi để thử đúng ứng viên. Thay đổi này thay thế yêu cầu về số thiết bị trong đặc tả và kế hoạch v1. Mac, iPhone và Android nằm ngoài phạm vi nghiệm thu. Giữ nguyên các tình huống nghe và phục hồi trên iPad.
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Ghi thiết bị, OS, browser, SHA, integrity, Play đầu, Stop, cập nhật, âm ngân, reverb, ramp và click/pop. Thử sleep/lock, đổi thiết bị và phục hồi bằng thao tác mới.
-- [x] Đánh dấu chưa kiểm chứng cho môi trường thiếu. Không tự mở rộng phạm vi hỗ trợ. Thiếu bằng chứng bắt buộc phải được nêu trong kết luận 009b.
+- [x] Chọn một thiết bị thật để kiểm tra. Chủ dự án có iPad trên cùng mạng Wi-Fi.
+- [ ] Ghi iPadOS, trình duyệt, SHA và integrity của ứng viên. Ghi kết quả Play đầu, Stop, Update, âm ngân, reverb, ramp và click/pop. Thử khóa màn hình, đổi đầu ra âm thanh và phục hồi bằng thao tác mới trên cùng iPad.
+- [x] Tách kết quả nghe khỏi kiểm thử tự động. Ghi phần chưa xác minh trong 009b và không suy rộng kết quả iPad sang nền tảng khác.
 
 Áp dụng các yêu cầu chung trong kế hoạch v1.
 
 ## Comments
+
+2026-12-29 · Chủ dự án xác nhận “RSK-006b chỉ cần một thiết bị là đủ rồi”. Đã đủ thiết bị. Kết quả Play và Stop trước đây thuộc RC.0 và RC.1. Phần còn mở là kết quả trên iPad với [RC.2](../qa-rc.2.md).
 
 2026-12-29 · [RC.2](../qa-rc.2.md) tại `687de6f`. Chủ dự án có cùng iPad qua Wi-Fi. Đã mở tạm demo của đúng gói, chưa có xác nhận nghe trên bản này. Chưa có Mac, iPhone hay Android để kiểm tra. Giữ trạng thái một phần.
 

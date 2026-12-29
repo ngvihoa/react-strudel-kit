@@ -19,6 +19,8 @@ Tổng hợp các báo cáo trên đúng gói 009a, kể cả mục chưa đo đ
 
 ## Comments
 
+2026-12-29 · Theo [RSK-006b v1.1](RSK-006b.md#phạm-vi-v11), chỉ cần kết quả trên iPad với RC.2. Không yêu cầu thêm Mac, iPhone hoặc Android. Chờ xác nhận nghe và phục hồi trên iPad.
+
 2026-12-29 · [Báo cáo RC.2](../qa-rc.2.md) cho `687de6f`. Đạt 235 unit test, 62 E2E, kiểm tra gói trên Windows/Linux và audio trên Chromium, Firefox, WebKit Linux. Giữ kết quả 60 phút ở RC.1 theo yêu cầu. **Chưa đủ điều kiện phát hành** vì RSK-006b còn thiếu bằng chứng thiết bị thật.
 
 2026-12-29 · Hoàn thành [báo cáo RC.1](../qa-rc.1.md) cho `cc7147b`. **Chưa đủ điều kiện phát hành.** RSK-005 đạt đủ 60 phút. RSK-006a lỗi Play đầu trên WebKit Linux. RSK-006b có kết quả iPad cơ bản, thiếu các phép thử thiết bị còn lại. Không push, publish hoặc đổi tag.

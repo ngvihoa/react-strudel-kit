@@ -1,7 +1,7 @@
 # React Strudel Kit 0.2.0-rc.2 · 29/12/2026
 
 **RSK-006a đạt trên cả ba engine.** Đã sửa lỗi Play đầu trên WebKit Linux.
-RSK-006b còn thiếu bằng chứng thiết bị thật. Chưa phát hành.
+RSK-006b chỉ cần iPad và đang chờ kết quả nghe trên RC.2. Chưa phát hành.
 
 ## Ứng viên
 
@@ -82,7 +82,9 @@ kết quả này cho RC.2.
 
 ## Thiết bị thật
 
-Chủ dự án có cùng iPad qua Wi-Fi. Đã mở tạm bản demo React 19.3.0 từ
+Theo [phạm vi RSK-006b v1.1](issues/RSK-006b.md#phạm-vi-v11), một iPad
+là đủ. Mac, iPhone và Android chưa được kiểm chứng và không chặn nghiệm thu.
+Đã mở tạm bản demo React 19.3.0 qua Wi-Fi từ
 gói đã kiểm tra, không thay đổi firewall. Tại thời điểm ghi báo cáo chưa có
 xác nhận nghe trên RC.2. Kết quả Play có tiếng và Stop tắt được trên iPad
 thuộc [RC.0](qa-rc.0.md) và [RC.1](qa-rc.1.md).
@@ -90,7 +92,7 @@ thuộc [RC.0](qa-rc.0.md) và [RC.1](qa-rc.1.md).
 [RSK-006b](issues/RSK-006b.md) còn thiếu phiên bản hệ điều hành và
 trình duyệt, kết quả nghe khi Update, đổi âm lượng trên âm ngân và reverb,
 tiếng click/pop, khóa rồi mở màn hình, đổi đầu ra và phát lại bằng thao tác
-mới. Chưa có máy Mac chạy Safari, iPhone hoặc Android để kiểm tra.
+mới trên cùng iPad.
 
 ## Tự review và kết luận
 
@@ -102,5 +104,5 @@ Giới hạn đã nêu ở [RSK-002](issues/RSK-002.md) vẫn áp dụng cho tá
 phụ của JavaScript tùy ý trên trạng thái toàn cục của Strudel.
 
 **Chưa đủ bằng chứng để phát hành RC.2.** Đã xử lý lỗi Play đầu ở
-RSK-006a. Nhóm kiểm tra thiết bị thật theo đặc tả dòng 60–64 còn thiếu.
+RSK-006a. Phần còn thiếu là kết quả nghe và phục hồi trên iPad với RC.2.
 RSK-009b đã hoàn thành việc đánh giá. Giữ nguyên phạm vi hỗ trợ hiện tại.

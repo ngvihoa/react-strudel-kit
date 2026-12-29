@@ -9,7 +9,8 @@ triển khai và phép đo nằm trong [audio integration](audio-integration.md)
 Ứng viên cục bộ hiện tại là [0.2.0-rc.2](workflow/rsk-020/qa-rc.2.md)
 từ `687de6f` trên nhánh `work/rsk-020`. Đã sửa lỗi Play đầu trên WebKit
 Linux. Chromium, Firefox và WebKit WPE/GTK đều qua kiểm tra audio.
-Chưa phát hành. Còn thiếu kết quả phục hồi chi tiết trên thiết bị thật.
+Chưa phát hành. [RSK-006b](workflow/rsk-020/issues/RSK-006b.md) chỉ yêu
+cầu một thiết bị thật. Còn chờ kết quả nghe và phục hồi trên iPad với RC.2.
 
 ## Mốc lịch sử trên main
 
@@ -82,8 +83,9 @@ Kết quả này gắn với commit đã nêu; release candidate có thay đổi
   Ngân sách sample được kiểm tra riêng bằng unit test và consumer.
 - [ ] Thử sleep/lock và rút/đổi thiết bị audio; ghi trạng thái quan sát được,
   lỗi và cách người dùng phục hồi. Hiện chưa chứng nhận các tình huống này.
-- [ ] Ghi phạm vi browser/device dự kiến hỗ trợ và kiểm chứng Safari/Firefox,
-  mobile theo phạm vi đó; các trường hợp chưa thử phải được nêu rõ.
+- [x] Chọn iPad làm thiết bị nghiệm thu duy nhất cho RSK-006b. Mac, iPhone
+  và Android chưa được kiểm chứng và không chặn nghiệm thu. Giữ nguyên
+  kiểm tra tự động Chromium, Firefox và WebKit của RSK-006a.
 - [ ] Ghi phép đo peak/loudness nếu muốn đưa ra cam kết tương ứng; hiện chưa có
   chứng nhận true peak, loudness hay chuyển đoạn không click.
 
