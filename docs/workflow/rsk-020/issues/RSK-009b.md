@@ -19,4 +19,4 @@ Tổng hợp các báo cáo trên đúng gói 009a, kể cả mục chưa đo đ
 
 ## Comments
 
-Chờ kết quả RSK-005 và RSK-006b. Không thực hiện phát hành.
+[Tạm dừng ngày 29/12/2026](../checkpoint.md). RC.1 chưa đủ điều kiện phát hành. Còn thiếu phiên 60 phút và kiểm chứng thiết bị, WebKit Linux lỗi Play đầu.

@@ -81,6 +81,9 @@ Safari. Không thay đổi số kênh trong bộ đo. Ma trận tổng thể ch�
 
 ### Phiên 60 phút
 
+**Đã tạm dừng theo yêu cầu.** Mẫu cuối ở 29 phút 21 giây, 179 vòng và
+17 lần gián đoạn. Chưa đủ thời lượng nghiệm thu. Xem [checkpoint](checkpoint.md).
+
 Chạy `node scripts/audio-qa.mjs hour` từ 16:17:35 ICT trên Windows,
 Chromium 156.0.8078.4. Đọc các cửa sổ 10 phút bằng
 `node scripts/audio-hour-report.mjs`. Mỗi vòng phát âm ngân, ramp về 0
