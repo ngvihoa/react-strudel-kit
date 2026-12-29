@@ -173,7 +173,7 @@ for (const width of [375, 1440]) {
   })
 }
 
-test('API shows the preview clock from the running hook', async ({ page }) => {
+test('API shows the audio clock from the running hook', async ({ page }) => {
   await go(page, ROUTES.api)
   const demo = page.getByRole('group', { name: 'Audio clock example' })
   await expect(demo.locator('output')).toContainText('uninitialized')

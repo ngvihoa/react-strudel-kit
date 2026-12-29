@@ -14,23 +14,14 @@ and React lifecycle integration.
 
 ## Installation
 
-For the stable release (0.1.1), run this in an existing React app:
+In an existing React app, run:
 
 ```sh
 npm install react-strudel-kit
 ```
 
-The first player below works on both 0.1.1 and 0.2. The new output controls
-and sample preparation require the **0.2 preview**. Check the
-[published versions](https://www.npmjs.com/package/react-strudel-kit?activeTab=versions)
-first. Once the `next` tag is available, install the preview with:
-
-```sh
-npm install react-strudel-kit@next
-```
-
-To reproduce this specific preview once published, use
-`npm install --save-exact react-strudel-kit@0.2.0-rc.2`.
+To pin this release, use `npm install --save-exact react-strudel-kit@0.2.0`.
+If you use 0.1.1, see [Upgrading from 0.1.1](#upgrading-from-011).
 
 ## Play a typed pattern
 
@@ -85,7 +76,7 @@ Keep your imports and existing `play`, `update` and `stop` calls.
   does not start audio. The shared engine/context remain available after unmount.
 - Built-in synths work without sample downloads; this kit does not load sample banks.
 
-### Output and readiness (0.2 prerelease API)
+### Output and readiness
 
 `useStrudel()` also exposes:
 

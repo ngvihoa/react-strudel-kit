@@ -11,7 +11,7 @@ it.each(['\n', '\r\n'])('checks every consumer example with %j line endings', ne
   expect(() => readmeExamples(readme.replace('```tsx', '```text'))).toThrow(/README/)
 })
 
-it('ships the running audio example and the matching preview install command', () => {
+it('ships the running audio example and the matching versioned install command', () => {
   const demo = readFileSync(new URL('../src/content/OutputExample.tsx', import.meta.url), 'utf8')
   const manifest = JSON.parse(readFileSync(new URL('../packages/react-strudel-kit/package.json', import.meta.url), 'utf8'))
   const examples = readmeExamples(source).map(({ code }) => code.replace(/\r\n/g, '\n').trim())

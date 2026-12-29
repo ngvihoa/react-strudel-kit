@@ -113,7 +113,7 @@ const SECTIONS = [
   { id: 'limits', label: 'Limits' },
 ]
 
-const stable = {
+const playbackControls = {
   play: ['play(input)', 'Start a string, kit pattern or native pattern from a click or key press. A newer call replaces a pending one.'],
   update: ['update(input)', 'Replace a playing pattern in the next scheduling window without restarting. Ignored while stopped.'],
   stop: ['stop()', 'Stop playback, cancel pending requests and clear the previous error.'],
@@ -121,14 +121,14 @@ const stable = {
   error: ['error', 'Playback failures appear here as a StrudelError. Otherwise null.'],
 } satisfies Partial<Record<keyof UseStrudelResult, [string, string]>>
 
-const preview = {
+const outputControls = {
   masterVolume: ['masterVolume', 'Shared output level from 0 to 1, initially 1. Persists across Play and Stop.'],
   setMasterVolume: ['setMasterVolume(value, { rampMs })', 'Change held notes and effects without rebuilding the pattern. The optional ramp defaults to 50 ms (0–2000 ms). Invalid values throw RangeError. Safe before Play.'],
   audioState: ['audioState', 'Starts uninitialized, then reflects the audio context. If closed, reload the page.'],
   interruptionCount: ['interruptionCount', 'Counts observed exits from running, even if the context resumes before React renders. Press Play again after interruption.'],
   getAudioClock: ['getAudioClock()', 'Read currentTimeSeconds, state and interruptionCount. Returns null before initialization. Context time is independent of song position.'],
   prepareAssets: ['prepareAssets(catalog, { signal })', 'Await sample preparation before using named sounds. The signal is optional. Aborting ends your wait while shared work can finish.'],
-} satisfies Record<Exclude<keyof UseStrudelResult, keyof typeof stable>, [string, string]>
+} satisfies Record<Exclude<keyof UseStrudelResult, keyof typeof playbackControls>, [string, string]>
 
 function HookTable({ rows }: { rows: Record<string, [string, string]> }) {
   return <div className="table-wrap" tabIndex={0}><table className="anatomy">
@@ -229,11 +229,11 @@ export function ApiPage() {
       </Section>
       <Section id="react" title="useStrudel">
         <p><code>useStrudel()</code> takes no arguments. Every component that calls it shares one transport; no provider is needed.</p>
-        <h3>Stable · npm latest 0.1.1</h3>
-        <HookTable rows={stable} />
-        <h3>0.2.0 preview · available in this demo</h3>
-        <p>To use these members in your app, follow the <a href={href(ROUTES.installation)}>preview installation and upgrade guide</a>. The default install of 0.1.1 only includes the stable members above.</p>
-        <HookTable rows={preview} />
+        <h3>Playback controls</h3>
+        <HookTable rows={playbackControls} />
+        <h3>New in 0.2.0</h3>
+        <p>Coming from 0.1.1? Follow the <a href={href(ROUTES.installation)}>installation and upgrade guide</a> to add these controls.</p>
+        <HookTable rows={outputControls} />
         <p>Supply an array of sample IDs and HTTP(S) URLs as <code>{'{ id, url }'}</code> entries. Each ID keeps one URL for the page lifetime. Two loads can run at once, up to 64 IDs and 16 MiB per file. Downloads and cached samples share a 64 MiB encoded limit. The catalog holds up to 128 MiB decoded. The browser may use more memory while decoding. Handle rejected promises before Play. Retry failed loads or use smaller files if a budget is exceeded.</p>
         <h3>Prepare a sample and read the clock</h3>
         <p>Press <strong>Prepare sample</strong> to download and decode a short chime. The page stays silent until you press <strong>Play sample</strong>. For your own app, save <a href="/chime.wav" download>chime.wav</a> in your public directory or substitute your own WAV file.</p>

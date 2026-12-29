@@ -24,7 +24,7 @@ export function InstallationPage() {
       <p>TypeScript is optional. Declarations are included and support <code>bundler</code> and <code>NodeNext</code> module resolution.</p>
     </section>
     <section id="install"><h2>Install the package</h2>
-      <p>For the stable release (0.1.1), run this in your React application’s directory:</p>
+      <p>Run this in your React application’s directory:</p>
       <CodeBlock source="npm install react-strudel-kit" label="Terminal" />
       <p>Import composition helpers from <code>react-strudel-kit</code> and the playback hook from <code>react-strudel-kit/react</code>. No provider or sample downloads are needed for this synthesized example.</p>
     </section>
@@ -39,10 +39,8 @@ export function InstallationPage() {
       <p>Every <code>useStrudel()</code> call shares one transport. Starting another player replaces the current pattern. When adding live controls, use <code>update</code> while playing; changing controls while stopped should not start playback.</p>
     </section>
     <section id="upgrade"><h2>Upgrade from 0.1.1</h2>
-      <p>The player above works on both versions. The 0.2 preview adds output volume, interruption tracking and sample preparation.
-        This site demonstrates the preview. Check the <a href="https://www.npmjs.com/package/react-strudel-kit?activeTab=versions">published versions</a> first.
-        Once the <code>next</code> tag appears, install it in your app:</p>
-      <CodeBlock source="npm install react-strudel-kit@next" label="Terminal · preview" />
+      <p>Version 0.2.0 adds output volume, interruption tracking and sample preparation. To upgrade and pin this version, run:</p>
+      <CodeBlock source="npm install --save-exact react-strudel-kit@0.2.0" label="Terminal" />
       <p>Keep your existing imports and Play, Update and Stop handlers. If a master slider adjusts every track, move that control to <code>setMasterVolume</code> once and keep the individual track gains.</p>
       <p>After an interruption, wait for another Play gesture. Stop retires the previous output, including reverb tails. Try the <a href={href(ROUTES.api)}>useStrudel examples in the API reference</a> to prepare a sample and inspect the audio clock.</p>
     </section>

@@ -12,30 +12,25 @@ into an existing React application:
 npm install react-strudel-kit
 ```
 
-The default install is 0.1.1. Its hook exposes `play`, `update`, `stop`,
-`status` and `error`. The extra audio controls below require the 0.2 preview.
-
 ## Upgrade from 0.1.1
 
-The [0.2.0-rc.2 preview](https://www.npmjs.com/package/react-strudel-kit/v/0.2.0-rc.2)
-is available under the `next` tag. Install it in your React app:
+To upgrade to [0.2.0](https://www.npmjs.com/package/react-strudel-kit/v/0.2.0)
+and pin the version, run:
 
 ```sh
-npm install react-strudel-kit@next
+npm install --save-exact react-strudel-kit@0.2.0
 ```
 
-To pin this specific version, use
-`npm install --save-exact react-strudel-kit@0.2.0-rc.2`. Keep your imports
-and current Play, Update and Stop handlers.
+Keep your imports and current Play, Update and Stop handlers.
 
-| In your 0.1.1 app | Change for the preview |
+| In your 0.1.1 app | Change for 0.2.0 |
 | --- | --- |
 | A master slider multiplies each track’s gain | Remove the shared multiplier and call `setMasterVolume(level, { rampMs: 50 })` once. Keep track gain and mute logic in the pattern. |
 | Stop allowed a long sound or reverb to ring out | Stop now silences the old default output. For a fade, change the volume while playing. The volume persists, so restore it before the next Play. |
 | A focus or visibility listener restarts the song | Remove automatic restarts. Compare `interruptionCount` with its value at Play, then let the user press Play again. Reload if `audioState` is `closed`. |
 | A pattern refers to samples by name | Register each file with `prepareAssets` first. Enable Play only after preparation succeeds. Existing synths need no preparation. |
 
-To return to 0.1.1, remove uses of preview members before running
+To return to 0.1.1, remove uses of the new 0.2.0 members before running
 `npm install --save-exact react-strudel-kit@0.1.1`. See the
 [changelog](../packages/react-strudel-kit/CHANGELOG.md) for each release.
 
@@ -75,7 +70,7 @@ import type { StrudelInput, UseStrudelResult } from 'react-strudel-kit'
 | `getAudioClock()` | Current context time in seconds, state and interruption count; null before context initialization |
 | `prepareAssets(catalog, { signal })` | Await fetch/decode/registration for immutable `{ id, url }` HTTP(S) sample entries; no autoplay/resume |
 
-The output/state/readiness additions are the **0.2 prerelease API**. Stop now
+Version 0.2.0 adds output controls, audio state and sample preparation. Stop now
 permanently retires the previous default Superdough output, including its orbit
 effects; later Play creates another output in the same realtime context. This
 does not stop custom audio created outside that controller. Retired sources can
@@ -288,14 +283,14 @@ for notation beyond this toolkit's typed subset.
 | Node.js | Repository checks use Node 24.15+. Browser playback requires a client component. |
 | Browser | Web Audio in a browser/client component; use localhost or HTTPS |
 
-### Browser coverage for the 0.2 preview
+### Browser coverage for 0.2.0
 
 | Environment | Playback evidence |
 | --- | --- |
 | Chromium and Firefox on Windows | Automated checks covered Play, Update, volume, Stop, interruption and a new Play gesture. |
 | WebKit on Linux (WPE and GTK) | The same checks passed with a fixed stereo output reporting zero maximum channels. |
 | WebKit automation on Windows | The tested build did not expose Web Audio. Playback could not be checked. |
-| iPad | Basic playback was confirmed on earlier previews. Screen lock, audio routing and recovery have no separate results on RC.2. |
+| iPad | The owner tested playback, screen lock and audio output changes on iPad during the release candidate cycle. |
 | Safari on macOS, iPhone and Android browsers | No device-specific playback verification. |
 
 Check your target device before relying on lock-screen or headphone behavior.

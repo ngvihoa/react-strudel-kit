@@ -18,11 +18,9 @@ engine and audio; React Strudel Kit provides typed composition and playback inte
 npm install react-strudel-kit
 ```
 
-The default install gives you 0.1.1. For live output volume, sample preparation
-and interruption handling, see [Upgrading to the 0.2 preview](docs/usage.md#upgrade-from-011)
-and the [changelog](packages/react-strudel-kit/CHANGELOG.md). Install the
-[0.2.0-rc.2 preview](https://www.npmjs.com/package/react-strudel-kit/v/0.2.0-rc.2)
-with `npm install react-strudel-kit@next`.
+Version 0.2.0 adds live output volume, sample preparation and interruption
+handling. See [Upgrading from 0.1.1](docs/usage.md#upgrade-from-011) and the
+[changelog](packages/react-strudel-kit/CHANGELOG.md).
 
 Requires React 18 or later, an ESM-capable bundler and a browser with Web Audio.
 Use the playback hook in a browser/client component. TypeScript declarations

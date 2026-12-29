@@ -87,7 +87,7 @@ describe('learning site template', () => {
     fireEvent.click(within(navigation).getAllByRole('link', { name: 'Installation' })[0])
     expect(screen.getByRole('heading', { level: 1, name: 'Installation' })).toBeInTheDocument()
     expect(screen.getByText('npm install react-strudel-kit')).toBeInTheDocument()
-    expect(screen.getByText('npm install react-strudel-kit@next')).toBeInTheDocument()
+    expect(screen.getByText('npm install --save-exact react-strudel-kit@0.2.0')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Upgrade from 0.1.1' })).toBeInTheDocument()
     const starter = screen.getByRole('group', { name: 'First pattern player' })
     expect(within(starter).getByText('idle')).toBeInTheDocument()
@@ -320,12 +320,12 @@ describe('React example and API reference', () => {
     expect(screen.getByText('c4@2')).toBeInTheDocument()
   })
 
-  it('distinguishes the preview hook from latest and runs its source example', async () => {
+  it('shows the 0.2.0 hook additions and runs the source example', async () => {
     go('/api')
     render(<Site />)
     const section = within(screen.getByRole('region', { name: 'useStrudel' }))
-    expect(section.getByRole('heading', { name: 'Stable · npm latest 0.1.1' })).toBeInTheDocument()
-    expect(section.getByRole('heading', { name: /0\.2\.0 preview/ })).toBeInTheDocument()
+    expect(section.getByRole('heading', { name: 'Playback controls' })).toBeInTheDocument()
+    expect(section.getByRole('heading', { name: 'New in 0.2.0' })).toBeInTheDocument()
     expect(section.getByRole('rowheader', { name: /prepareAssets/ })).toBeInTheDocument()
     const source = (await import('../content/OutputExample.tsx?raw')).default
     expect(document.querySelector('#react pre code')?.textContent).toBe(source)

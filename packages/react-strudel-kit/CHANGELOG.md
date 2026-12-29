@@ -1,13 +1,18 @@
 # Changelog
 
-## 0.2 preview at a glance
+## 0.2.0
 
-Upgrading from 0.1.1 keeps the same imports and playback methods. The preview
-adds live output volume, an audio clock, interruption tracking and optional
-sample preparation. Stop now silences held notes and reverb on the default
-output. After audio is interrupted, ask the listener to press Play again.
-See the [upgrade guide](README.md#upgrading-from-011) for mixer changes and
-a sample player with recovery controls.
+Existing imports and Play, Update and Stop handlers still work when upgrading
+from 0.1.1. See the [upgrade guide](README.md#upgrading-from-011) for examples.
+
+- Control master volume with optional ramps, read the audio clock and state,
+  and track interruptions. After an interruption, press Play to resume.
+- Stop silences held notes and effect tails on the default output. You can
+  start a new pattern even if the previous one is still preparing.
+- Prepare samples without starting playback. Concurrent loads share limits
+  of 64 MiB of encoded data and 128 MiB of decoded audio.
+- Reuse audio worklets across Play gestures and preserve the output channel
+  count on WebKit devices that report a maximum of zero channels.
 
 ## 0.2.0-rc.2
 
