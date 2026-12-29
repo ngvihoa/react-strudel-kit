@@ -4,6 +4,28 @@ import type { AudioAsset } from './types.js'
 const assets = new Map<string, { url: string; ready: Promise<void> }>()
 const MAX_BYTES = 16 * 1024 * 1024
 
+async function readSample(response: Response) {
+    const reader = response.body?.getReader()
+    if (!reader) throw new Error('Asset has no response body')
+    const chunks: Uint8Array<ArrayBuffer>[] = []
+    let size = 0
+    try {
+        if (Number(response.headers.get('content-length')) > MAX_BYTES) throw new Error('Asset exceeds 16 MiB')
+        while (true) {
+            const { done, value } = await reader.read()
+            if (done) return new Blob(chunks)
+            size += value.byteLength
+            if (size > MAX_BYTES) throw new Error('Asset exceeds 16 MiB')
+            chunks.push(new Uint8Array(value))
+        }
+    } catch (cause) {
+        void reader.cancel().catch(() => {})
+        throw cause
+    } finally {
+        reader.releaseLock()
+    }
+}
+
 function waitFor<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
     if (!signal) return promise
     if (signal.aborted) return Promise.reject(signal.reason ?? new DOMException('Aborted', 'AbortError'))
@@ -37,12 +59,10 @@ export async function prepareAssets(catalog: readonly AudioAsset[], options: { s
         const ready = (async () => {
             const response = await fetch(url)
             if (!response.ok) throw new Error(`Asset ${asset.id}: HTTP ${response.status}`)
-            if (Number(response.headers.get('content-length')) > MAX_BYTES) throw new Error('Asset exceeds 16 MiB')
-            const bytes = await response.arrayBuffer()
-            if (bytes.byteLength > MAX_BYTES) throw new Error('Asset exceeds 16 MiB')
+            const sample = await readSample(response)
             const { module, context } = await getPreparationRuntime()
             // A fresh blob URL avoids the runtime's permanently cached failed URL promise.
-            const blob = URL.createObjectURL(new Blob([bytes]))
+            const blob = URL.createObjectURL(sample)
             try {
                 await module.loadBuffer(blob, context, asset.id)
                 await module.samples({ [asset.id]: [blob] })

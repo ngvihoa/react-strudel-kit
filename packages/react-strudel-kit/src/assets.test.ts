@@ -14,6 +14,32 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
 describe('bounded asset readiness', () => {
+    it.each([undefined, '100', '20000000'])('stops reading oversized streams with length %s', async length => {
+        const { prepareAssets } = await import('./assets')
+        let reads = 0
+        const cancel = vi.fn()
+        const chunk = new Uint8Array(1024 * 1024)
+        const body = new ReadableStream({
+            pull(controller) {
+                reads++
+                controller.enqueue(reads === 17 ? chunk.subarray(0, 1) : chunk)
+                if (reads === 20) controller.close()
+            },
+            cancel,
+        }, { highWaterMark: 0 })
+        vi.mocked(fetch).mockResolvedValueOnce(new Response(body, {
+            headers: length ? { 'content-length': length } : {},
+        }))
+        const list = [{ id: 'tone', url: 'https://example.test/a.wav' }]
+        await expect(prepareAssets(list)).rejects.toThrow('16 MiB')
+        expect(reads).toBe(length === '20000000' ? 0 : 17)
+        expect(cancel).toHaveBeenCalledOnce()
+        expect(runtime.loadBuffer).not.toHaveBeenCalled()
+        vi.mocked(fetch).mockResolvedValueOnce(new Response(new Uint8Array(16 * 1024 * 1024)))
+        await prepareAssets(list)
+        expect(runtime.loadBuffer).toHaveBeenCalledOnce()
+    })
+
     it('deduplicates fetch/decode and registers only after decoding completes', async () => {
         const { prepareAssets } = await import('./assets')
         let decoded!: () => void
