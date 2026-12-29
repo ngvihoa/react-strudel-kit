@@ -3,7 +3,8 @@ import { useStrudel } from 'react-strudel-kit/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { evaluate, hush } from '@strudel/web'
 import type { PatternExpression } from 'react-strudel-kit'
-import App from './App'
+import Playground from './App'
+import { PlaygroundProvider } from './site/PlaygroundProvider'
 import { DEFAULT_CODE } from './examples'
 
 const { observePlay, observeUpdate } = vi.hoisted(() => ({ observePlay: vi.fn(), observeUpdate: vi.fn() }))
@@ -28,6 +29,7 @@ vi.mock('@strudel/web', async () => {
   return createMockWeb()
 })
 
+const App = () => <PlaygroundProvider><Playground /></PlaygroundProvider>
 const slider = (name: string, value: number) => fireEvent.change(screen.getByRole('slider', { name }), { target: { value } })
 const playMix = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Play mix' }))

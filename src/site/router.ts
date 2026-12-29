@@ -67,6 +67,11 @@ export const useRoute = (initialRoute: RoutePath | null = ROUTES.home) =>
 
 export const href = (path: RoutePath) => path
 
+export function navigate(url: RoutePath | URL) {
+  window.history.pushState(null, '', url)
+  window.dispatchEvent(new Event(NAVIGATE))
+}
+
 /** Intercept regular internal clicks; leave new tabs, downloads and anchors native. */
 export const followSiteLink = (event: MouseEvent<HTMLElement>) => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -77,6 +82,5 @@ export const followSiteLink = (event: MouseEvent<HTMLElement>) => {
   if (url.pathname === window.location.pathname && url.hash) return
   event.preventDefault()
   if (url.href === window.location.href) return
-  window.history.pushState(null, '', url)
-  window.dispatchEvent(new Event(NAVIGATE))
+  navigate(url)
 }

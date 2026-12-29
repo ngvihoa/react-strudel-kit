@@ -9,6 +9,7 @@ import { SiteFooter } from './SiteFooter'
 import { DOCS_NAV } from './navigation'
 import { SectionNav } from './components'
 import { PlaybackProvider } from './PlaybackProvider'
+import { PlaygroundProvider } from './PlaygroundProvider'
 import { HomePage } from './pages/HomePage'
 import { DocsPage } from './pages/DocsPage'
 import { InstallationPage } from './pages/InstallationPage'
@@ -110,7 +111,7 @@ export function Site({ initialRoute }: { initialRoute?: RoutePath | null }) {
   }, [route, stop])
 
   return (
-    <PlaybackProvider>
+    <PlaybackProvider><PlaygroundProvider>
       <div className={`site${route === ROUTES.home ? ' site-home' : ''}`} onClick={followSiteLink}>
         <a className="skip-link" href="#content" onClick={(event) => {
           // Move focus without adding a browser-history entry.
@@ -137,6 +138,6 @@ export function Site({ initialRoute }: { initialRoute?: RoutePath | null }) {
         </main>
         {standalone && <SiteFooter />}
       </div>
-    </PlaybackProvider>
+    </PlaygroundProvider></PlaybackProvider>
   )
 }

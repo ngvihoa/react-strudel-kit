@@ -101,6 +101,8 @@
 .player-starting .status-dot { background: var(--warn); }
 .player-error .status-dot { background: var(--danger); }
 .player-buttons { display: flex; gap: 8px; margin-top: 14px; }
+.open-playground { grid-column: 1 / -1; justify-self: start; margin-top: 12px; padding: 4px 0; color: var(--brand); background: none; border: none; font: inherit; font-size: .875rem; font-weight: 600; }
+.open-playground:hover { text-decoration: underline; }
 .player .play-button, .player .stop-button, .player .reset-button { min-height: 38px; padding: 7px 16px; font-size: .875rem; }
 .player .play-button { min-width: 0; }
 .player-controls { display: grid; gap: 16px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }

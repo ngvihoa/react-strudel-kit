@@ -21,6 +21,33 @@ describe('learning site template', () => {
   beforeEach(() => { vi.clearAllMocks(); window.history.replaceState(null, '', '/'); vi.spyOn(window, 'scrollTo').mockImplementation(() => {}) })
   afterEach(() => { vi.restoreAllMocks() })
 
+  it.each([true, false])('opens a live Kick without overwriting a draft (storage %s)', async storage => {
+    if (!storage) {
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked') })
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
+    }
+    go('/playground')
+    render(<Site />)
+    fireEvent.click(screen.getByRole('button', { name: 'Code editor' }))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'note("f3")' } })
+    go('/cookbook/kick')
+    fireEvent.change(screen.getByRole('slider', { name: /Pitch drop/ }), { target: { value: '37' } })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Strudel output' })[0])
+    const output = document.querySelectorAll('#sound pre code')[1].textContent
+    expect(output).toContain('37')
+    fireEvent.click(within(player('Kick on its own')).getByRole('button', { name: 'Open in Playground' }))
+    expect(window.location.pathname).toBe('/playground')
+    expect(screen.getByRole('textbox')).toHaveValue(output)
+    expect(evaluate).not.toHaveBeenCalled()
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'note("c2")' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Back to my draft' }))
+    expect(screen.getByRole('textbox')).toHaveValue('note("f3")')
+    if (storage) {
+      expect(localStorage.getItem('trudel-playground-code')).toBe('note("f3")')
+      localStorage.removeItem('trudel-playground-code')
+    }
+  })
+
   it('opens the landing page by default and links the shared Docs area', () => {
     render(<Site />)
     expect(screen.getByRole('heading', { name: 'Make music with React.' })).toBeInTheDocument()

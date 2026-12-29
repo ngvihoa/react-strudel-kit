@@ -332,6 +332,23 @@ for (const route of [ROUTES.reactMixer, ROUTES.controlReact]) test(`${route}: Re
   await expect(status).toHaveText('Ready')
 })
 
+test('open the edited Kick by keyboard without overwriting the saved draft', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('trudel-playground-code', 'note("a3")'))
+  await page.goto(ROUTES.kick)
+  const player = page.getByRole('region', { name: 'Kick on its own player' })
+  await player.getByRole('slider', { name: /Pitch drop/ }).fill('37')
+  await page.getByRole('button', { name: 'Strudel output' }).first().click()
+  const code = await page.locator('#sound pre code').last().textContent()
+  await player.getByRole('button', { name: 'Play Kick on its own' }).click()
+  await expect(player.locator('.player-state')).toHaveText('Playing')
+  await player.getByRole('button', { name: 'Open in Playground' }).press('Enter')
+  await expect(page.getByRole('textbox')).toHaveValue(code!)
+  await expect(page.locator('.topbar-note')).toHaveText('Ready')
+  await page.getByRole('textbox').fill('note("b3")')
+  await page.getByRole('button', { name: 'Back to my draft' }).press('Enter')
+  await expect(page.getByRole('textbox')).toHaveValue('note("a3")')
+})
+
 test('late Strudel evaluation cannot replace a fresh pattern after Stop', async ({ page }) => {
   await page.goto(ROUTES.playground)
   await page.getByRole('button', { name: 'Code editor' }).click()

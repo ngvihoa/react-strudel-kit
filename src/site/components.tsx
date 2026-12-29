@@ -1,11 +1,13 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useContext, useEffect, useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { toStrudelCode } from 'react-strudel-kit'
 import type { PatternExpression } from 'react-strudel-kit'
 import { useSectionNavigation } from './useSectionNavigation'
 import { usePlayer } from './playback'
-import { href } from './router'
+import { href, navigate, ROUTES } from './router'
+import { PlaygroundSession } from './playgroundSession'
 import type { RoutePath } from './router'
 
 const STATE_LABELS = { ready: 'Ready', starting: 'Starting audio…', playing: 'Playing', error: 'Needs attention' } as const
@@ -16,12 +18,14 @@ type PlayerProps = {
   pattern: PatternExpression
   caption?: ReactNode
   compact?: boolean
+  canOpen?: boolean
   headingLevel?: 2 | 3
   children?: ReactNode
 }
 
 /** Play/Stop, status and errors for one lesson pattern; controls go in children. */
-export function Player({ id, title, pattern, caption, compact, headingLevel = 3, children }: PlayerProps) {
+export function Player({ id, title, pattern, caption, compact, canOpen, headingLevel = 3, children }: PlayerProps) {
+  const session = useContext(PlaygroundSession)
   const { state, error, start, stop } = usePlayer(id, title, pattern)
   const errorId = useId()
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
@@ -42,6 +46,10 @@ export function Player({ id, title, pattern, caption, compact, headingLevel = 3,
         <button className="stop-button" type="button" onClick={stop} aria-label={`Stop ${title}`}>Stop</button>
       </div>
       {children && <div className="player-controls">{children}</div>}
+      {canOpen && session && <button type="button" className="open-playground" onClick={() => {
+        flushSync(() => session.setPending(toStrudelCode(pattern)))
+        navigate(ROUTES.playground)
+      }}>Open in Playground <span aria-hidden="true">↗</span></button>}
       {error && <p className="error-box" id={errorId} role="alert">{error.message}</p>}
     </section>
   )

@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useStrudel } from 'react-strudel-kit/react'
 import type { StrudelInput } from 'react-strudel-kit'
-import { DANCE_MONKEY, DEFAULT_CODE, PLAYGROUND_EXAMPLES } from './examples'
+import { DANCE_MONKEY, PLAYGROUND_EXAMPLES } from './examples'
 import { audibleParts, buildMix, createMixSettings } from './mixer'
 import type { MixSettings, TrackMix } from './mixer'
 import { TrackControls } from './components/TrackControls'
-import { usePlaygroundCode } from './hooks/usePlaygroundCode'
+import { PlaygroundSession } from './site/playgroundSession'
 import './App.css'
 
 const SAVE_LABELS = { saved: 'Saved on this device', unsaved: 'New draft', unavailable: 'Session only' } as const
@@ -16,8 +16,12 @@ function App() {
   // Event handlers share the latest mix even during a burst of slider changes.
   const sessionRef = useRef(session)
   const { arrangement, mix } = session
-  const [mode, setMode] = useState<'mixer' | 'editor'>('mixer')
-  const { code, setCode, saveStatus, reset: resetCode } = usePlaygroundCode({ key: 'trudel-playground-code', code: DEFAULT_CODE })
+  const { draft, pending, setPending } = useContext(PlaygroundSession)!
+  const [original] = useState(pending)
+  const [example, setExample] = useState(pending)
+  const [mode, setMode] = useState<'mixer' | 'editor'>(pending === null ? 'mixer' : 'editor')
+  const code = example ?? draft.code
+  useEffect(() => { setPending(null) }, [setPending])
   const { status, error, play, update, stop, setMasterVolume, audioState, interruptionCount } = useStrudel()
   const [playCount, setPlayCount] = useState<number | null>(null)
   const closed = audioState === 'closed'
@@ -75,7 +79,8 @@ function App() {
       changeMix(() => createMixSettings(sessionRef.current.arrangement))
     } else {
       stopPlayback()
-      resetCode()
+      if (example !== null) setExample(original)
+      else draft.reset()
       editor.current?.focus()
     }
   }
@@ -176,16 +181,23 @@ function App() {
               : 'Mute removes a part. Solo lets you hear just that part; select more than one to hear them together.'}</p>
           <div className="arrangement-facts"><span>{arrangement.key}</span><span>4/4 time</span><span>{arrangement.bars}-bar loop · {(arrangement.bars * 4 * 60 / mix.bpm).toFixed(1)} seconds</span></div>
         </> : <>
+          {example !== null && <p className="playback-hint">
+            <button className="reset-button" type="button" onClick={() => {
+              stopPlayback()
+              setExample(null)
+              editor.current?.focus()
+            }}>Back to my draft</button> Your draft is unchanged. Copy any example edits before leaving.
+          </p>}
           <div className="editor-frame">
-            <div className="editor-toolbar"><label htmlFor="pattern-code">Pattern code</label><span className="save-state" role="status">{SAVE_LABELS[saveStatus]}</span></div>
+            <div className="editor-toolbar"><label htmlFor="pattern-code">Pattern code</label><span className="save-state" role="status">{example !== null ? 'Example copy' : SAVE_LABELS[draft.saveStatus]}</span></div>
             <div className="editor-body">
               <div className="line-numbers" ref={gutter} aria-hidden="true">{code.split('\n').map((_, index) => <span key={index}>{String(index + 1).padStart(2, '0')}</span>)}</div>
               <textarea id="pattern-code" ref={editor} aria-label="Strudel pattern code" aria-describedby={`editor-help${error ? ' pattern-error' : ''}`}
                 aria-invalid={error?.code === 'evaluation'} spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off" value={code}
-                onChange={(event) => setCode(event.target.value)} onScroll={(event) => { if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop }} />
+                onChange={(event) => example !== null ? setExample(event.target.value) : draft.setCode(event.target.value)} onScroll={(event) => { if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop }} />
             </div>
           </div>
-          <p className="editor-help" id="editor-help">{!code.trim() ? 'Enter a pattern to play. ' : 'Press Play to apply your edits. '}{saveStatus === 'unavailable' ? 'Storage is unavailable; copy your code before leaving.' : 'Your draft is kept when you return to the mixer.'}</p>
+          <p className="editor-help" id="editor-help">{!code.trim() ? 'Enter a pattern to play. ' : 'Press Play to apply your edits. '}{example === null && (draft.saveStatus === 'unavailable' ? 'Storage is unavailable; copy your code before leaving.' : 'Your draft is kept when you return to the mixer.')}</p>
         </>}
         {error && !closed && <div className="error-box" id="pattern-error" role="alert"><p>{error.message}</p><p>Press Play to try again. Check your code or browser audio permissions if it still fails.</p></div>}
       </section>
