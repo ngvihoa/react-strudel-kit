@@ -2,6 +2,10 @@
 
 Ngày 2026-12-29 · Bản thử cục bộ, chưa phát hành. Nguồn ứng viên là commit
 `ed5845471161f4b52f586320bfee58bf394be495` từ cây làm việc sạch.
+Các script và test bổ sung ở `00dd57d` không thay đổi mã phân phối.
+
+**Kết luận tạm thời của RSK-009b** — chưa đủ điều kiện phát hành. RSK-005
+đang đo liên tục 60 phút, WebKit chưa qua Play và ma trận thiết bị còn thiếu.
 
 ## Gói đã kiểm tra
 
@@ -15,6 +19,21 @@ Ngày 2026-12-29 · Bản thử cục bộ, chưa phát hành. Nguồn ứng vi�
 - `npm publish ./artifacts/react-strudel-kit-0.2.0-rc.0.tgz --access public --tag next --dry-run --ignore-scripts`
   mô phỏng thành công. Registry chỉ có latest 0.1.1 khi kiểm tra. Chưa xác minh
   quyền publish. Không thay tag hoặc tải gói lên registry.
+
+**Đối chiếu Linux và Windows.** Trên Ubuntu 26.04 qua WSL, Node 24.15.0
+và npm 9.2.0, `npm ci` rồi `npm run test:package` từ checkout sạch
+`ed58454` đạt với cả hai phiên bản React. Gói Linux đóng lại có 75.778 byte.
+So sánh nội dung giải nén cho thấy 20/54 file khác dấu xuống dòng LF/CRLF,
+cả 54 file giống nhau sau khi chuẩn hóa. Không dùng integrity của gói Linux
+thay cho ứng viên Windows.
+
+Chạy thêm `npm run test:package -- --artifact` trên **cùng tệp 77.412 byte**
+trên hai hệ điều hành, đều đạt với React 18.3.1 và 19.3.0. Trên PowerShell
+dùng `npm.cmd run test:package '--' '--artifact'` để truyền đủ tham số.
+Lệnh kiểm tra integrity trước khi cài, đối chiếu với lockfile của consumer,
+giữ nguyên bản build dùng thử và thông tin nguồn. Kết quả Linux là chạy
+cục bộ trong WSL. Thử riêng với integrity sai đã bị từ chối trước bước cài.
+Chưa có kết quả GitHub Actions cho commit này.
 
 ## Thư viện và website
 
@@ -32,6 +51,26 @@ Lần E2E đầu bị gián đoạn và có lỗi tải trang khi một build kh
 tiếp tục phát. Tác dụng phụ của JavaScript tùy ý trên global Strudel nằm
 ngoài khả năng hủy của hook. Không chạy code chưa tin cậy.
 
+Phạm vi RSK-002 là thao tác prepare bị treo. Lỗi treo trong bước khởi tạo
+engine hoặc khởi động scheduler vẫn có thể chặn Play mới. Kiểm thử với
+pattern thường không chứng minh khả năng cô lập tác dụng phụ như gọi
+`setcpm` hoặc `.play()` sau một `await` trong JavaScript tùy ý.
+
+## Ngân sách sample
+
+Mỗi luồng đọc tối đa 16 MiB và có hai lượt chuẩn bị đồng thời trên mọi
+batch. Catalog giữ tối đa 64 MiB encoded và 128 MiB PCM. Phần dữ liệu đang
+đọc có thể thêm 32 MiB, tức tổng payload encoded có thể đến 96 MiB. Đây là
+các mức tính trên dữ liệu, chưa tính bản sao tạm, chunk vượt ngưỡng và bộ
+nhớ native của decoder. Việc từ chối khi đầy catalog xảy ra sau bước đọc.
+
+Kiểm thử bổ sung dùng hai stream 16 MiB thực, header đúng 16.777.216 byte,
+khi catalog đã giữ 48 MiB. Một stream được đăng ký, stream kia bị từ chối
+trước decode. Hai caller cùng chờ một lượt fetch vẫn độc lập khi một bên
+hủy chờ. [Usage](../../usage.md) và [audio integration](../../audio-integration.md)
+phân biệt rõ hai ngân sách. README trong gói và trang API nêu mức catalog
+nhưng chưa cộng phần đang đọc. Cần làm rõ tổng này ở lần cập nhật tiếp theo.
+
 ## Kiểm tra audio tự động
 
 Chạy `npm run test:package` từ ứng viên sạch trước khi đo. Giữ nguyên
@@ -42,11 +81,13 @@ Chạy một trong các lệnh sau từ repository với Playwright đã cài br
 ```sh
 node scripts/audio-qa.mjs smoke
 node scripts/audio-qa.mjs hour
+node scripts/audio-hour-report.mjs
+node scripts/audio-memory.mjs
 node scripts/audio-qa.mjs matrix
 node scripts/audio-qa.mjs matrix webkit
 ```
 
-Lệnh cuối chỉ chọn một engine. Linux dùng WebKit WPE với các thư viện hệ
+Lệnh cuối chỉ chọn một engine và ghi file riêng. Linux dùng WebKit WPE và GTK với các thư viện hệ
 thống và launcher qua biến `PLAYWRIGHT_WEBKIT_EXECUTABLE_PATH`. Các bản thử
 đều dùng cùng JavaScript consumer đã đóng gói. Không patch Strudel hoặc Web Audio
 để thay đổi số kênh. Báo cáo nằm trong `artifacts/audio-*.json`.
@@ -54,13 +95,20 @@ thống và launcher qua biến `PLAYWRIGHT_WEBKIT_EXECUTABLE_PATH`. Các bản 
 | Môi trường | Kết quả |
 | --- | --- |
 | Windows · Chromium 156.0.8078.4 | Đạt Play đầu, mute và phục hồi âm ngân, Update, Stop, pattern im lặng, đổi âm, suspend và Play lại |
-| Windows · Firefox 157.0 | Đạt cùng luồng. Không đo phổ thấp hay heap qua CDP |
+| Windows · Firefox 157.0 | Đạt cùng luồng, gồm phổ thấp qua AnalyserNode. Không đo heap qua CDP |
 | Windows · WebKit 27.2 | Không có AudioContext trong browser build này. Chưa thể kiểm tra playback |
-| Ubuntu 26.04 WSL · WebKit 27.2 | Lỗi Play đầu với `Channel count cannot be 0`. Không kết luận các bước sau |
+| Ubuntu 26.04 WSL · WebKit 27.2 WPE và GTK | Cả hai lỗi Play đầu với `Channel count cannot be 0`. Không kết luận các bước sau |
 
-Trên WebKit WPE, `destination.channelCount` là 2, còn `maxChannelCount` là 0.
+Trên cả hai bản WebKit Linux, `destination.channelCount` là 2, còn `maxChannelCount` là 0.
 Khi tạo đầu ra, Strudel 1.3.0 gán giá trị tối đa cho `channelCount`. Cần kiểm
 tra riêng trên Safari thật trước khi quyết định phạm vi hỗ trợ và hướng xử lý.
+
+Chromium và Firefox đạt cả kiểm tra tín hiệu G4 sau Update, âm trầm biến
+mất khi đổi sang nốt cao, đọc clock trước Play, mute trước Play, sample
+WAV, retry, đóng context và báo lỗi khi Play lại. Suspend ngắt output,
+đổi âm lượng không gọi resume, resume từ browser không tự phát. Fixture
+không hiển thị `interruptionCount`. Số lần ngắt trong log đếm thao tác
+thử. Giá trị hook được kiểm tra trong unit test.
 
 Phép thử dài tách khỏi smoke test. Mỗi vòng kiểm tra âm đang ngân, mute,
 khôi phục âm lượng, Update, Stop, phát im lặng rồi phát âm cao. Probe đếm
@@ -68,12 +116,32 @@ context realtime đã nối đến destination, các đầu ra đang nối, ngu�
 chưa có sự kiện ended và JS heap qua CDP. Các nguồn có thể chạy hết trong
 im lặng sau Stop. JS heap không bao gồm toàn bộ bộ nhớ audio native.
 
+## Phiên 60 phút
+
+Một lần chạy bị gián đoạn sau 143 vòng. Lần kế tiếp dừng sau 31 vòng
+hoàn chỉnh vì bộ đo còn thấy một kết nối sau Stop. Log cũ không cho biết
+loại node. Không cộng thời gian hai lần này vào lần đo chính.
+
+Trong Strudel 1.3.0, một số bộ hẹn giờ dùng ConstantSourceNode nối qua
+GainNode có gain bằng 0. Bản đo mới kiểm tra ngay số output âm thanh và
+tín hiệu sau Stop, ghi riêng các kết nối hẹn giờ có gain bằng 0, yêu cầu
+mọi kết nối biến mất trong lần kiểm tra tiếp theo với timeout 300 ms.
+Cứ 10 vòng, kiểm tra suspend, đổi âm lượng, resume và Play lại. Bản đo
+không thay đổi graph đầu ra của ứng viên ngoài nhánh AnalyserNode dùng
+để quan sát tín hiệu. Tệp `artifacts/audio-hour.json` ghi mỗi vòng.
+
 ## Kiểm tra trên thiết bị thật
 
-Safari trên iPad, Safari trên iPhone và Chrome Android chưa có kết quả. Khi
-kiểm tra, dùng đúng bản build consumer nêu trên, ghi phiên bản OS, browser,
-đầu ra đang dùng và xác nhận trực tiếp của người nghe. Bắt đầu từ mức âm
-lượng thấp do người nghe lựa chọn.
+Ngày 2026-12-29, người dùng mở bản consumer trên iPad qua Wi-Fi và xác nhận
+“Có tiếng, Stop tắt được”. Play và Stop đạt trên thiết bị đó. Người dùng báo
+“đã test” thêm nhưng chưa nêu kết quả riêng cho Update, âm ngân, reverb,
+thay đổi âm lượng, click/pop, khóa màn hình và đổi thiết bị. Chưa rõ phiên
+bản iPadOS, trình duyệt và đầu ra âm thanh. Lượt tải WAV không đủ để xác
+nhận sample phát được. Đã đóng máy chủ tạm. Chưa có bằng chứng cho Safari
+trên macOS, iPhone hoặc Chrome trên Android.
+
+Các bước nghe cần đối chiếu trên đúng bản build consumer nêu trên, với
+âm lượng ban đầu ở mức thấp do người nghe lựa chọn.
 
 1. Nhấn Play, Update rồi Stop. Kiểm tra thay đổi nốt, độ trễ và tiếng còn lại.
 2. Nhấn Long tone, Master mute, Master half rồi Master full. Nghe âm ngân,

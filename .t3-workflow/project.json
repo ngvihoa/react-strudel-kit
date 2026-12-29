@@ -81,19 +81,19 @@
   "capabilities": {
     "npm": {
       "status": "verified",
-      "evidence": "2026-12-29: lint, typecheck, 203 tests and build passed at 4ad175d."
+      "evidence": "2026-12-29: lint, typecheck, 228 tests and build passed at ed58454 on Node 24.15.0."
     },
     "chromium": {
       "status": "verified",
-      "evidence": "2026-12-29: 58 Playwright tests passed at 4ad175d."
+      "evidence": "2026-12-29: 62 Playwright tests passed at ed58454."
     },
     "windows-package-validation": {
-      "status": "unavailable",
-      "evidence": "2026-12-29: unmodified npm run test:package failed with spawnSync npm ENOENT at 4ad175d."
+      "status": "verified",
+      "evidence": "2026-12-29: npm run test:package passed on Windows and Ubuntu WSL at ed58454 with React 18 and 19."
     },
     "audio-devices": {
       "status": "configured",
-      "evidence": "2026-12-29: manual checks defined. Physical device results pending."
+      "evidence": "2026-12-29: iPad Play and Stop confirmed by the owner. Full listening and recovery matrix pending."
     }
   },
   "permissions": {
