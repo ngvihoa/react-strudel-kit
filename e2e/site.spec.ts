@@ -164,6 +164,17 @@ for (const width of [375, 1440]) {
   })
 }
 
+test('API shows the preview clock from the running hook', async ({ page }) => {
+  await go(page, ROUTES.api)
+  const demo = page.getByRole('group', { name: 'Audio clock example' })
+  await expect(demo.locator('output')).toContainText('uninitialized')
+  await demo.getByRole('button', { name: 'Play' }).click()
+  await expect(demo.locator('output')).toContainText('running')
+  await demo.getByRole('button', { name: 'Read clock' }).click()
+  await expect(demo.locator('output')).toHaveText(/\d+\.\d{2} s$/)
+  await demo.getByRole('button', { name: 'Stop' }).click()
+})
+
 test('mobile navigation disclosures work by keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   const menu = page.locator('.section-nav-narrow')

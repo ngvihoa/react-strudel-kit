@@ -280,6 +280,22 @@ describe('React example and API reference', () => {
     expect(within(swingBy).getByRole('link', { name: 'Lo-fi loop' })).toBeInTheDocument()
     expect(screen.getByText('c4@2')).toBeInTheDocument()
   })
+
+  it('distinguishes the preview hook from latest and runs its source example', async () => {
+    go('/api')
+    render(<Site />)
+    const section = within(screen.getByRole('region', { name: 'useStrudel' }))
+    expect(section.getByText(/0.1.1/)).toBeInTheDocument()
+    expect(section.getByText(/0.2.0 preview/)).toBeInTheDocument()
+    expect(section.getByRole('rowheader', { name: /prepareAssets/ })).toBeInTheDocument()
+    const source = (await import('../content/OutputExample.tsx?raw')).default
+    expect(document.querySelector('#react pre code')?.textContent).toBe(source)
+    expect(evaluate).not.toHaveBeenCalled()
+    fireEvent.click(section.getByRole('button', { name: 'Play' }))
+    await waitFor(() => expect(evaluate).toHaveBeenCalled())
+    fireEvent.click(section.getByRole('button', { name: 'Stop' }))
+    expect(hush).toHaveBeenCalled()
+  })
 })
 
 describe('sourceRegion', () => {

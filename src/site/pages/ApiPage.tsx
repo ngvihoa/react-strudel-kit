@@ -4,7 +4,10 @@ import {
   slow, stack, subcycle, toMiniNotation, weight,
 } from 'react-strudel-kit'
 import type { FunctionName, MiniNode } from 'react-strudel-kit'
-import { Callout, DocsLayout, PageHeader } from '../components'
+import type { UseStrudelResult } from 'react-strudel-kit/react'
+import { OutputExample } from '../../content/OutputExample'
+import outputSource from '../../content/OutputExample.tsx?raw'
+import { Callout, CodeBlock, DocsLayout, PageHeader } from '../components'
 import { ROUTES, href } from '../router'
 import type { RoutePath } from '../router'
 
@@ -14,6 +17,7 @@ const SOURCES = import.meta.glob<string>(['../../content/**/*.{ts,tsx}', '!../..
   { query: '?raw', import: 'default', eager: true })
 
 const PAGES: readonly { label: string, path: RoutePath, file: string }[] = [
+  { label: 'Audio clock example', path: ROUTES.api, file: 'content/OutputExample.tsx' },
   { label: 'Installation', path: ROUTES.installation, file: 'content/GettingStarted.tsx' },
   { label: 'Your first song', path: ROUTES.firstSong, file: 'content/firstSong.ts' },
   { label: 'Make a beat', path: ROUTES.makeBeat, file: 'content/lessons/makeBeat.ts' },
@@ -109,6 +113,32 @@ const SECTIONS = [
   { id: 'limits', label: 'Limits' },
 ]
 
+const stable = {
+  play: ['play(input)', 'Start a string, kit pattern or native pattern from a click or key press. A newer call replaces a pending one.'],
+  update: ['update(input)', 'Replace a playing pattern in the next scheduling window without restarting. Ignored while stopped.'],
+  stop: ['stop()', 'Stop playback, cancel pending requests and clear the previous error.'],
+  status: ['status', 'idle (including startup), playing or error. This describes the operation, not whether audio is audible.'],
+  error: ['error', 'Playback failures appear here as a StrudelError. Otherwise null.'],
+} satisfies Partial<Record<keyof UseStrudelResult, [string, string]>>
+
+const preview = {
+  masterVolume: ['masterVolume', 'Shared output level from 0 to 1, initially 1. Persists across Play and Stop.'],
+  setMasterVolume: ['setMasterVolume(value, { rampMs })', 'Change held notes and effects without rebuilding the pattern. The optional ramp defaults to 50 ms (0–2000 ms). Invalid values throw RangeError. Safe before Play.'],
+  audioState: ['audioState', 'Starts uninitialized, then reflects the audio context. If closed, reload the page.'],
+  interruptionCount: ['interruptionCount', 'Counts observed exits from running, even if the context resumes before React renders. Press Play again after interruption.'],
+  getAudioClock: ['getAudioClock()', 'Read currentTimeSeconds, state and interruptionCount. Returns null before initialization. Context time is independent of song position.'],
+  prepareAssets: ['prepareAssets(catalog, { signal })', 'Await sample preparation before using named sounds. The signal is optional. Aborting ends your wait while shared work can finish.'],
+} satisfies Record<Exclude<keyof UseStrudelResult, keyof typeof stable>, [string, string]>
+
+function HookTable({ rows }: { rows: Record<string, [string, string]> }) {
+  return <div className="table-wrap" tabIndex={0}><table className="anatomy">
+    <thead><tr><th scope="col">Member</th><th scope="col">Behavior</th></tr></thead>
+    <tbody>{Object.values(rows).map(([name, behavior]) =>
+      <tr key={name}><th scope="row"><code>{name}</code></th><td>{behavior}</td></tr>
+    )}</tbody>
+  </table></div>
+}
+
 function UsedIn({ name }: { name: string }) {
   const pages = usedIn(name)
   if (pages.length === 0) return <span className="api-unused">—</span>
@@ -199,16 +229,16 @@ export function ApiPage() {
       </Section>
       <Section id="react" title="useStrudel">
         <p><code>useStrudel()</code> takes no arguments. Every component that calls it shares one transport; no provider is needed.</p>
-        <div className="table-wrap" tabIndex={0}><table className="anatomy">
-          <thead><tr><th scope="col">Member</th><th scope="col">Behavior</th></tr></thead>
-          <tbody>
-            <tr><th scope="row"><code>play(input)</code></th><td>Starts playback of a code string, a pattern from this package, or a native Strudel pattern. Call it from a click or key press so the browser allows audio. A newer call replaces an older pending one.</td></tr>
-            <tr><th scope="row"><code>update(input)</code></th><td>Replaces the running pattern without restarting. Does nothing while stopped. Takes effect in the next scheduling window, not on a bar line.</td></tr>
-            <tr><th scope="row"><code>stop()</code></th><td>Stops playback, cancels pending requests and clears the error.</td></tr>
-            <tr><th scope="row"><code>status</code></th><td><code>'idle'</code>, <code>'playing'</code> or <code>'error'</code>. <code>idle</code> also covers start-up.</td></tr>
-            <tr><th scope="row"><code>error</code></th><td>A <code>StrudelError</code> or <code>null</code>. Playback failures appear here rather than being thrown.</td></tr>
-          </tbody>
-        </table></div>
+        <h3>Stable · npm latest 0.1.1</h3>
+        <HookTable rows={stable} />
+        <h3>0.2.0 preview · available in this demo</h3>
+        <p>The following members require the preview build. The default npm install does not include them yet.</p>
+        <HookTable rows={preview} />
+        <p>Supply an array of sample IDs and HTTP(S) URLs as <code>{'{ id, url }'}</code> entries. Each ID keeps one URL for the page lifetime. Two loads can run at once, up to 64 IDs and 16 MiB per file. The catalog holds 64 MiB encoded and 128 MiB decoded. The browser may use more memory while decoding. Handle rejected promises before Play. Retry failed loads or use smaller files if a budget is exceeded.</p>
+        <h3>Read the audio clock</h3>
+        <p>Press Play, then Read clock. Stop the pattern and read again to see how context time behaves.</p>
+        <div className="installation-demo"><OutputExample /></div>
+        <CodeBlock source={outputSource} label="OutputExample.tsx" />
         <p>When the last component using the hook unmounts, playback stops. <a href={href(ROUTES.reactMixer)}>Control it with React</a> shows the full pattern.</p>
       </Section>
       <Section id="errors" title="Errors">
