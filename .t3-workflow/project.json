@@ -81,15 +81,15 @@
   "capabilities": {
     "npm": {
       "status": "verified",
-      "evidence": "2026-12-29: lint, typecheck, 231 tests and build passed at cc7147b on Node 24.15.0."
+      "evidence": "2026-12-29: lint, typecheck, 235 tests and build passed at 687de6f on Node 24.15.0."
     },
     "chromium": {
       "status": "verified",
-      "evidence": "2026-12-29: 62 Playwright tests passed at cc7147b."
+      "evidence": "2026-12-29: 62 Playwright tests passed at 687de6f."
     },
     "windows-package-validation": {
       "status": "verified",
-      "evidence": "2026-12-29: npm run test:package passed on Windows and Ubuntu WSL at cc7147b with React 18 and 19."
+      "evidence": "2026-12-29: npm run test:package passed on Windows and Ubuntu WSL at 687de6f with React 18 and 19."
     },
     "audio-devices": {
       "status": "configured",

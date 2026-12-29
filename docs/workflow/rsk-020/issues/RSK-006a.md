@@ -1,6 +1,6 @@
 # RSK-006a · Kiểm chứng playback trên Chromium, Firefox và WebKit
 
-Status: verified-with-failure
+Status: resolved
 
 Blocked by: RSK-009a
 
@@ -12,12 +12,14 @@ Dùng consumer của đúng ứng viên để kiểm tra từng engine. Tách h�
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Ghi browser, phiên bản, hệ điều hành, SHA và integrity. Kiểm tra Play đầu, live update, volume ramp, Stop, gián đoạn và phát lại chủ động. WebKit chưa qua Play đầu.
+- [x] Ghi browser, phiên bản, hệ điều hành, SHA và integrity. Kiểm tra Play đầu, live update, volume ramp, Stop, gián đoạn và phát lại chủ động.
 - [x] Lưu kết quả theo từng engine và bằng chứng lỗi. Không coi WebKit tự động là Safari thật hoặc coi test bị bỏ qua là đạt.
 
 Áp dụng các yêu cầu chung trong kế hoạch v1.
 
 ## Comments
+
+2026-12-29 · [RC.2](../qa-rc.2.md) tại `687de6f` khắc phục lỗi Play đầu. Chromium, Firefox và WebKit WPE/GTK đều đạt trên cùng gói Windows. WebKit Windows thiếu AudioContext nên không đánh dấu đạt cho build đó. Không suy ra kết quả Safari thật.
 
 2026-12-29 · [RC.1](../qa-rc.1.md) tại `cc7147b` cho cùng kết quả. Chromium và Firefox đạt. WebKit không có AudioContext trên Windows, lỗi Play đầu ở cả hai bản Linux.
 

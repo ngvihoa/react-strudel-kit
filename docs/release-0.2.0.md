@@ -6,11 +6,10 @@ triển khai và phép đo nằm trong [audio integration](audio-integration.md)
 
 ## Trạng thái hiện tại
 
-Ứng viên cục bộ hiện tại là [0.2.0-rc.1](workflow/rsk-020/qa-rc.1.md)
-từ `cc7147b` trên nhánh `work/rsk-020`. Đã sửa khởi tạo worklet lặp và
-giới hạn chung cho dữ liệu sample đang đọc lẫn đã giữ. Chưa phát hành.
-WebKit Linux lỗi Play đầu. Người dùng đã thử iPad trên cả RC.0 và RC.1.
-Còn thiếu kết quả phục hồi chi tiết và các thiết bị khác.
+Ứng viên cục bộ hiện tại là [0.2.0-rc.2](workflow/rsk-020/qa-rc.2.md)
+từ `687de6f` trên nhánh `work/rsk-020`. Đã sửa lỗi Play đầu trên WebKit
+Linux. Chromium, Firefox và WebKit WPE/GTK đều qua kiểm tra audio.
+Chưa phát hành. Còn thiếu kết quả phục hồi chi tiết trên thiết bị thật.
 
 ## Mốc lịch sử trên main
 
@@ -90,7 +89,7 @@ Kết quả này gắn với commit đã nêu; release candidate có thay đổi
 
 ### 2. Chuẩn bị candidate và phát hành thử — đề xuất tag `next`
 
-- [x] Đối chiếu phiên bản còn trống cho RC.1, đồng bộ version, lockfile và
+- [x] Đối chiếu phiên bản còn trống cho RC.2, đồng bộ version, lockfile và
   changelog. Cần kiểm tra lại registry trước khi phát hành.
 - [x] Chạy đầy đủ lint, unit, typecheck, site browser và tarball consumers theo
   [release guide](release-plan.md#kiểm-tra-trước-khi-phát-hành), từ commit sạch.
