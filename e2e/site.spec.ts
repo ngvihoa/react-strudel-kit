@@ -173,11 +173,54 @@ test('API shows the preview clock from the running hook', async ({ page }) => {
   await go(page, ROUTES.api)
   const demo = page.getByRole('group', { name: 'Audio clock example' })
   await expect(demo.locator('output')).toContainText('uninitialized')
-  await demo.getByRole('button', { name: 'Play' }).click()
+  await demo.getByRole('button', { name: 'Play tone' }).click()
   await expect(demo.locator('output')).toContainText('running')
   await demo.getByRole('button', { name: 'Read clock' }).click()
   await expect(demo.locator('output')).toHaveText(/\d+\.\d{2} s$/)
   await demo.getByRole('button', { name: 'Stop' }).click()
+})
+
+test('API prepares a real WAV without autoplay and recovers only on a new gesture', async ({ page }) => {
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start
+    const probe = { starts: 0, context: null as AudioContext | null }
+    Object.assign(window, { sampleProbe: probe })
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer && Math.abs(this.buffer.duration - 0.6) < 0.001) {
+        probe.starts++
+        probe.context = this.context as AudioContext
+      }
+      return start.apply(this, args)
+    }
+  })
+  await page.route('**/chime.wav', route => route.fulfill({ status: 503 }), { times: 1 })
+  await page.goto(ROUTES.api)
+  const demo = page.getByRole('group', { name: 'Audio clock example' })
+  const prepare = demo.getByRole('button', { name: 'Prepare sample' })
+  const play = demo.getByRole('button', { name: 'Play sample' })
+  const probe = await page.evaluateHandle(() =>
+    (window as unknown as { sampleProbe: { starts: number, context: AudioContext } }).sampleProbe)
+  await expect(play).toBeDisabled()
+  await prepare.click()
+  await expect(demo.getByRole('alert')).toContainText('Could not load')
+  await expect(play).toBeDisabled()
+  await prepare.click()
+  await expect(play).toBeEnabled()
+  await expect(demo.locator('output')).toContainText('idle')
+  expect(await probe.evaluate(p => p.starts)).toBe(0)
+  await play.press('Enter')
+  await expect.poll(() => probe.evaluate(p => p.starts)).toBeGreaterThan(0)
+  await probe.evaluate(p => p.context.suspend())
+  await expect(demo.getByText(/Audio interrupted/)).toBeVisible()
+  await probe.evaluate(p => p.context.resume())
+  await expect(demo.locator('output')).toContainText('idle · running')
+  const starts = await probe.evaluate(p => p.starts)
+  await play.click()
+  await expect.poll(() => probe.evaluate(p => p.starts)).toBeGreaterThan(starts)
+  await expect(demo.getByText(/Audio interrupted/)).toHaveCount(0)
+  await probe.evaluate(p => p.context.close())
+  await expect(demo.getByRole('alert')).toContainText('Reload this page')
+  await expect(play).toBeDisabled()
 })
 
 test('mobile navigation disclosures work by keyboard', async ({ page }) => {

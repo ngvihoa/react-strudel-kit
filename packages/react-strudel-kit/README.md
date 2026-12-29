@@ -14,15 +14,23 @@ and React lifecycle integration.
 
 ## Installation
 
-Install into an existing React application:
+For the stable release (0.1.1), run this in an existing React app:
 
 ```sh
 npm install react-strudel-kit
 ```
 
-This README describes the 0.2 preview. Version 0.1.1 supports the first
-player below but omits the output and sample preparation APIs. To use those
-APIs, install a published 0.2 preview by its exact version when available.
+The first player below works on both 0.1.1 and 0.2. The new output controls
+and sample preparation require the **0.2 preview**. Check the
+[published versions](https://www.npmjs.com/package/react-strudel-kit?activeTab=versions)
+first. Once the `next` tag is available, install the preview with:
+
+```sh
+npm install react-strudel-kit@next
+```
+
+To reproduce this specific preview once published, use
+`npm install --save-exact react-strudel-kit@0.2.0-rc.2`.
 
 ## Play a typed pattern
 
@@ -51,6 +59,20 @@ export function Player() {
 }
 ```
 
+## Upgrading from 0.1.1
+
+Keep your imports and existing `play`, `update` and `stop` calls.
+
+- If your mixer multiplies every track by a master level, remove that
+  multiplier when you connect the slider to `setMasterVolume`. Leave each
+  track’s own gain in the pattern.
+- Stop now silences held notes and effect tails on the default output.
+  Use a volume ramp to fade a held note while the pattern keeps running.
+- Replace any automatic restart on focus with a Play button. After an
+  interruption, a new user gesture is required even if the context is running.
+- Existing synth patterns need no sample setup. For your own files, prepare
+  them before enabling Play as shown in the [sample player](#prepare-a-sample-and-recover-playback).
+
 ## Playback contract
 
 - Call `play(input)` in a click or keyboard gesture to unlock browser audio.
@@ -59,8 +81,8 @@ export function Player() {
   it does nothing while stopped.
 - `stop()` also cancels pending playback. Unmounting the final hook consumer stops
   playback. All hook consumers share one transport and observe the same status/error.
-- The runtime loads on first Play. Mounting or changing state while stopped never
-  starts audio. The shared engine/context remain available after unmount.
+- The runtime loads on first Play or explicit sample preparation. Mounting
+  does not start audio. The shared engine/context remain available after unmount.
 - Built-in synths work without sample downloads; this kit does not load sample banks.
 
 ### Output and readiness (0.2 prerelease API)
@@ -118,6 +140,71 @@ Preparation may create an AudioContext, but never calls resume or starts playbac
 It prepares decoded samples, not arbitrary custom worklets or device readiness.
 No automatic fade transition or crossfade is included.
 
+## Prepare a sample and recover playback
+
+Serve a short WAV at `/chime.wav` in your app, for example by placing it in
+`public/` in a Vite project. For another origin, allow CORS. Choose a unique
+ID that starts with a letter and contains up to 80 ASCII letters, digits,
+underscores or hyphens.
+
+Click **Prepare sample**, then **Play sample**. Keeping the clicks separate
+preserves user activation while the file downloads. **Play tone** works
+without the file. **Read clock** shows context time, which can continue after
+Stop. The interruption count catches a suspend and resume between renders.
+
+```tsx
+'use client'
+
+import { useState } from 'react'
+import { chain, fn, pitch, sample } from 'react-strudel-kit'
+import { useStrudel } from 'react-strudel-kit/react'
+
+const tone = chain(fn('note', pitch('c4')), fn('instrument', sample('sine')), fn('gain', 0.2))
+const chime = chain(fn('sample', sample('chime_v1')), fn('gain', 0.4))
+
+export function OutputExample() {
+  const { play, stop, status, error, prepareAssets, audioState, interruptionCount, getAudioClock } = useStrudel()
+  const [time, setTime] = useState<number>()
+  const [load, setLoad] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle')
+  const [startedAt, setStartedAt] = useState<number>()
+  const closed = audioState === 'closed'
+
+  async function prepare() {
+    setLoad('loading')
+    try {
+      await prepareAssets([{ id: 'chime_v1', url: '/chime.wav' }])
+      setLoad('ready')
+    } catch {
+      setLoad('failed')
+    }
+  }
+
+  function start(pattern: typeof tone | typeof chime) {
+    setStartedAt(interruptionCount)
+    void play(pattern)
+  }
+
+  return (
+    <div role="group" aria-label="Audio clock example">
+      <button type="button" className="play-button" disabled={closed} onClick={() => start(tone)}>Play tone</button>
+      <button type="button" className="reset-button" disabled={closed || load === 'loading' || load === 'ready'}
+        onClick={prepare}>{load === 'loading' ? 'Loading…' : load === 'ready' ? 'Sample ready' : 'Prepare sample'}</button>
+      <button type="button" className="play-button" disabled={closed || load !== 'ready'}
+        onClick={() => start(chime)}>Play sample</button>
+      <button type="button" className="stop-button" onClick={() => { setStartedAt(undefined); stop() }}>Stop</button>
+      <button type="button" className="reset-button"
+        onClick={() => setTime(getAudioClock()?.currentTimeSeconds)}>Read clock</button>
+      <output>{status} · {audioState} · {interruptionCount} interruptions · {time?.toFixed(2) ?? '—'} s</output>
+      {load === 'failed' && <p role="alert">Could not load chime.wav. Check the file and try Prepare sample again.</p>}
+      {closed ? <p role="alert">Audio closed. Reload this page to play again.</p>
+        : startedAt !== undefined && interruptionCount !== startedAt &&
+          <p role="status">Audio interrupted. Press Play tone or Play sample to restart.</p>}
+      {error && <p role="alert">{error.message}</p>}
+    </div>
+  )
+}
+```
+
 ## Typed composition
 
 ```ts
@@ -148,6 +235,9 @@ availability, musical values or raw JavaScript code.
 
 Requires React 18+ and an ESM-capable bundler. TypeScript declarations are included.
 Playback needs a browser with Web Audio; use the hook in a browser/client component.
+Use HTTPS or localhost. Playback has been checked in Chromium and Firefox on
+Windows and WebKit on Linux. Safari and mobile devices can handle screen locks
+and changes of audio output differently. Do not rely on background playback.
 See the [usage guide](https://github.com/ngvihoa/react-strudel-kit/blob/main/docs/usage.md#compatibility)
 for detailed compatibility information.
 

@@ -12,9 +12,33 @@ into an existing React application:
 npm install react-strudel-kit
 ```
 
-Version 0.1.1 is available on npm. See the
-[live lessons and examples](https://react-strudel-kit.vercel.app/) and
-[release verification](validation.md#npm-publication--2026-11-04).
+The default install is 0.1.1. Its hook exposes `play`, `update`, `stop`,
+`status` and `error`. The extra audio controls below require the 0.2 preview.
+
+## Upgrade from 0.1.1
+
+Check [published versions](https://www.npmjs.com/package/react-strudel-kit?activeTab=versions)
+first. If you do not see the `next` tag yet, stay on 0.1.1.
+Once the preview is tagged, install it in your React app:
+
+```sh
+npm install react-strudel-kit@next
+```
+
+To pin this candidate once published, use
+`npm install --save-exact react-strudel-kit@0.2.0-rc.2`. Keep your imports
+and current Play, Update and Stop handlers.
+
+| In your 0.1.1 app | Change for the preview |
+| --- | --- |
+| A master slider multiplies each track’s gain | Remove the shared multiplier and call `setMasterVolume(level, { rampMs: 50 })` once. Keep track gain and mute logic in the pattern. |
+| Stop allowed a long sound or reverb to ring out | Stop now silences the old default output. For a fade, change the volume while playing. The volume persists, so restore it before the next Play. |
+| A focus or visibility listener restarts the song | Remove automatic restarts. Compare `interruptionCount` with its value at Play, then let the user press Play again. Reload if `audioState` is `closed`. |
+| A pattern refers to samples by name | Register each file with `prepareAssets` first. Enable Play only after preparation succeeds. Existing synths need no preparation. |
+
+To return to 0.1.1, remove uses of preview members before running
+`npm install --save-exact react-strudel-kit@0.1.1`. See the
+[changelog](../packages/react-strudel-kit/CHANGELOG.md) for each release.
 
 ## Entrypoints
 
@@ -86,8 +110,9 @@ Input can be a raw Strudel code string, a `PatternExpression` built with this
 package, or a native Strudel pattern. A native pattern is prepared through the
 engine's `setPattern` API; its fire-and-forget `.play()` method is not invoked.
 
-The Strudel browser runtime is imported and initialized on the first Play,
-not when a component mounts. Initialization is shared, including under React
+Explicit sample preparation can import the runtime and create the context
+before Play. Otherwise the first Play loads the runtime. Mounting a component
+does not start playback. Initialization is shared, including under React
 Strict Mode. A failed initialization can be retried with Play. Browser audio is
 resumed from the Play handler before awaiting initialization. Invoke Play from a
 user gesture.
@@ -125,6 +150,30 @@ retained for remounts, not closed by the hook.
 
 `idle` also covers preparation before playback. The reference app tracks its
 own “Starting…” feedback and leaves Stop available during that operation.
+
+## Prepare a sample and handle interruptions
+
+The [complete React player](../src/content/OutputExample.tsx) runs in the
+[API reference](https://react-strudel-kit.vercel.app/api#react). For a Vite
+app, copy [chime.wav](../public/chime.wav) to `public/chime.wav`, then
+render `<OutputExample />` in a client component. The kit does not bundle
+the WAV. Replace the URL and ID together when switching to your own file.
+
+1. Press **Prepare sample**. The browser fetches and decodes the file. If
+   preparation fails, check the response status, CORS and format, then retry.
+   A rejected preparation is separate from the hook’s playback error.
+2. Press **Play sample** to hear the registered sound, or **Play tone** for a
+   synth. Calling Play after awaiting a download can lose browser activation.
+3. Press **Read clock**, then **Stop**, then read again. The context clock
+   can advance while the transport is idle. It does not measure song position.
+4. If the browser suspends audio, wait for the interruption message and press
+   Play again. Returning to the tab alone should leave playback idle. When the
+   context is closed, reload the page before trying again.
+
+Use an ASCII letter followed by up to 79 ASCII letters, digits, underscores or
+hyphens for each ID. A relative URL resolves against the current page.
+For a cancellable wait, pass `{ signal: controller.signal }` as the second
+argument to `prepareAssets` and call `controller.abort()` on cleanup.
 
 ## Errors
 
@@ -237,11 +286,21 @@ for notation beyond this toolkit's typed subset.
 | `@strudel/web` | Pinned to `1.3.0`; adapter targets its returned transport/state APIs |
 | `@strudel/mini` | Pinned to `1.2.6` |
 | TypeScript | 6.0.3 checked in strict mode with `bundler` and `NodeNext` resolution |
-| Node.js | Latest local checks on 26.13.0; use Node 24.15+ for this repository's dev/test dependencies |
+| Node.js | Repository checks use Node 24.15+. Browser playback requires a client component. |
 | Browser | Web Audio in a browser/client component; use localhost or HTTPS |
 
-These describe declared requirements and the locally checked setup, not a
-completed cross-version or cross-device test matrix.
+### Browser coverage for the 0.2 preview
+
+| Environment | Playback evidence |
+| --- | --- |
+| Chromium and Firefox on Windows | Automated checks covered Play, Update, volume, Stop, interruption and a new Play gesture. |
+| WebKit on Linux (WPE and GTK) | The same checks passed with a fixed stereo output reporting zero maximum channels. |
+| WebKit automation on Windows | The tested build did not expose Web Audio. Playback could not be checked. |
+| iPad | Basic playback was confirmed on earlier previews. Screen lock, audio routing and recovery have no separate results on RC.2. |
+| Safari on macOS, iPhone and Android browsers | No device-specific playback verification. |
+
+Check your target device before relying on lock-screen or headphone behavior.
+Background playback and automatic recovery are outside the playback contract.
 
 ## Troubleshooting
 
@@ -251,8 +310,9 @@ completed cross-version or cross-device test matrix.
 - **Mixer controls:** changes apply live after Play. Mute, solo, zero part levels
   or zero master volume can intentionally silence a mix. Reset mix restores it.
 - **Code editor changed but sound unchanged:** press Play again. Editing does not live-evaluate.
-- **Sample names produce no sound:** `@strudel/web` does not preload external
-  sample banks by default. Follow the [sample-loading instructions](https://strudel.cc/learn/samples/#loading-custom-samples).
+- **Sample names produce no sound:** check that the ID matches the one in your
+  [prepared catalog](#prepare-a-sample-and-handle-interruptions). No external
+  sample banks load by default.
 - **Session only:** storage was blocked or a write failed. Editing and playback
   still work; copy your code before closing the page.
 - **Package changes do not appear:** run `npm run build:package` during dev/watch.

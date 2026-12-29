@@ -1,8 +1,8 @@
 # Kế hoạch phát hành npm
 
-Cập nhật 2026-11-17. Kế hoạch release tiếp theo nằm trong
-[kế hoạch và tiến độ 0.2.0](release-0.2.0.md): source `0.2.0-m0.1` đã có trên
-`main`, hosted CI đã qua, npm vẫn ở `latest: 0.1.1`. Chưa publish bản 0.2.
+Ứng viên cục bộ hiện tại là `0.2.0-rc.2`. Xem [kế hoạch 0.2.0](release-0.2.0.md)
+và [báo cáo QA](workflow/rsk-020/qa-rc.2.md). Bản thử dùng tag `next`.
+Giữ nguyên `latest` ở `0.1.1`. Chưa phát hành 0.2.
 
 Các mục hoàn thành của 0.1.x bên dưới là lịch sử phát hành; quy trình kiểm thử
 và đóng gói tiếp tục dùng cho candidate mới. Version `0.1.1` trong lệnh ví dụ
@@ -115,7 +115,24 @@ publish trong trình duyệt npm.
 
 ## Quy trình tái lập
 
-### Thử tarball local khi chuẩn bị release
+### Kiểm tra RC.2 trước khi phát hành
+
+Kiểm tra phiên bản còn trống, tài khoản có quyền, danh sách file, README và
+CHANGELOG. So sánh SHA-512 với báo cáo QA mới nhất. Dừng nếu khác, kể cả
+khi chỉ sửa tài liệu trong gói.
+
+```sh
+npm view react-strudel-kit versions dist-tags maintainers --json
+npm whoami --registry=https://registry.npmjs.org
+npm run test:package -- --artifact
+npm publish ./artifacts/react-strudel-kit-0.2.0-rc.2.tgz --access public --tag next --dry-run --ignore-scripts
+```
+
+Chỉ bỏ `--dry-run` sau khi chốt QA và nhận yêu cầu phát hành riêng. Xác
+thực trực tiếp với npm. Sau phát hành, đối chiếu `dist.integrity` và cả
+hai tag, rồi cài lại gói từ registry theo [kế hoạch 0.2.0](release-0.2.0.md).
+
+### Ví dụ lịch sử cho 0.1.1
 
 Hướng dẫn này dành cho người phát triển package. README trên npm chỉ hướng dẫn
 người dùng cài từ registry và tích hợp vào app React.
@@ -148,7 +165,8 @@ commit, trạng thái tracked files và phiên bản toolchain. Thư mục artif
 Git ignore; CI upload artifact để tải về, không tự publish. Muốn tái lập đầy đủ,
 chạy từ commit sạch; `AGENTS.md` chưa tracked của người dùng không được đưa vào tarball.
 
-Sau khi kiểm tra đầy đủ và đã đăng nhập đúng npm account:
+Các lệnh sau thuộc lần phát hành stable 0.1.1. Với RC.2, dùng
+[lệnh cho bản thử](#kiểm-tra-rc2-trước-khi-phát-hành) ở trên.
 
 ```sh
 npm whoami --registry=https://registry.npmjs.org

@@ -232,13 +232,15 @@ export function ApiPage() {
         <h3>Stable · npm latest 0.1.1</h3>
         <HookTable rows={stable} />
         <h3>0.2.0 preview · available in this demo</h3>
-        <p>The following members require the preview build. The default npm install does not include them yet.</p>
+        <p>To use these members in your app, follow the <a href={href(ROUTES.installation)}>preview installation and upgrade guide</a>. The default install of 0.1.1 only includes the stable members above.</p>
         <HookTable rows={preview} />
         <p>Supply an array of sample IDs and HTTP(S) URLs as <code>{'{ id, url }'}</code> entries. Each ID keeps one URL for the page lifetime. Two loads can run at once, up to 64 IDs and 16 MiB per file. Downloads and cached samples share a 64 MiB encoded limit. The catalog holds up to 128 MiB decoded. The browser may use more memory while decoding. Handle rejected promises before Play. Retry failed loads or use smaller files if a budget is exceeded.</p>
-        <h3>Read the audio clock</h3>
-        <p>Press Play, then Read clock. Stop the pattern and read again to see how context time behaves.</p>
+        <h3>Prepare a sample and read the clock</h3>
+        <p>Press <strong>Prepare sample</strong> to download and decode a short chime. The page stays silent until you press <strong>Play sample</strong>. For your own app, save <a href="/chime.wav" download>chime.wav</a> in your public directory or substitute your own WAV file.</p>
+        <p>Use <strong>Play tone</strong> for a built-in synth. Choose <strong>Read clock</strong> before and after Stop. The audio context can keep running while playback is idle.</p>
+        <p>If audio is interrupted, the hook stops playback. A new Play gesture starts it again. The example compares the interruption count with the value at Play so it also catches a quick suspend and resume.</p>
         <div className="installation-demo"><OutputExample /></div>
-        <CodeBlock source={outputSource} label="OutputExample.tsx" />
+        <CodeBlock source={outputSource} label="OutputExample.tsx" maxLines={18} />
         <p>When the last component using the hook unmounts, playback stops. <a href={href(ROUTES.reactMixer)}>Control it with React</a> shows the full pattern.</p>
       </Section>
       <Section id="errors" title="Errors">
@@ -257,9 +259,9 @@ export function ApiPage() {
         <ul>
           <li>Types cover the functions listed here, not all of Strudel. <code>raw()</code> and code strings are not checked.</li>
           <li><code>mini()</code> checks syntax only. It cannot tell whether a sample exists or a value makes musical sense.</li>
-          <li>Sample banks are not loaded. Every sound on this site uses built-in synths and noise; see the <a href="https://strudel.cc/learn/samples/" target="_blank" rel="noreferrer">Strudel sample guide</a> to load your own.</li>
+          <li>The kit loads no sample banks automatically. The example above fetches one WAV on request. The lessons and arrangements use built-in synths and noise.</li>
           <li>Changing <code>cpm</code> with <code>update()</code> rescales against the running clock, so the phrase position can move.</li>
-          <li>Pinned to <code>@strudel/web</code> 1.3.0. See <code>docs/usage.md</code> for the compatibility table.</li>
+          <li>Playback requires Web Audio. Automated checks cover Chromium and Firefox on Windows and WebKit on Linux. Real devices can handle screen locking and audio output changes differently. See the <a href="https://github.com/ngvihoa/react-strudel-kit/blob/main/docs/usage.md#compatibility">compatibility table</a>.</li>
         </ul>
       </Section>
     </DocsLayout>

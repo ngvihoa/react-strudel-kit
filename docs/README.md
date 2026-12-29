@@ -1,6 +1,7 @@
 # Documentation
 
 - [Current usage guide](usage.md): implemented API, lifecycle, examples, compatibility, and troubleshooting.
+- [Upgrade from 0.1.1](usage.md#upgrade-from-011) and [release notes](../packages/react-strudel-kit/CHANGELOG.md).
 - [Dance Monkey example](dance-monkey.md): play and edit the short instrumental arrangement.
 - [Repository README](../README.md): package installation, first pattern and links to explore.
 

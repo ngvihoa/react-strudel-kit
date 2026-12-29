@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2 preview at a glance
+
+Upgrading from 0.1.1 keeps the same imports and playback methods. The preview
+adds live output volume, an audio clock, interruption tracking and optional
+sample preparation. Stop now silences held notes and reverb on the default
+output. After audio is interrupted, ask the listener to press Play again.
+See the [upgrade guide](README.md#upgrading-from-011) for mixer changes and
+a sample player with recovery controls.
+
 ## 0.2.0-rc.2
 
 - Preserve the existing output channels on WebKit destinations that report
@@ -13,11 +22,6 @@
   A stream can now be rejected before its download finishes.
 
 ## 0.2.0-rc.0
-
-Upgrading from 0.1.1: existing Play, Update and Stop calls still work.
-If your app restores playback after an audio interruption, wait for a new
-user gesture. Use the output volume for live level changes and keep per-track
-gain in the pattern. Avoid applying the same master level twice.
 
 - Add output master volume with replaceable linear ramps, actual audio state,
   an interruption counter and a pull audio clock to the React hook.
@@ -33,9 +37,8 @@ gain in the pattern. Avoid applying the same master level twice.
 
 ## 0.1.1
 
-- Simplify the npm README around installation and usage. Move local release
-  testing instructions to the repository's release guide and keep compatibility
-  requirements concise. Runtime code and public APIs are unchanged.
+- Simplify installation, usage and compatibility guidance in the README.
+  Runtime code and public APIs are unchanged.
 
 ## 0.1.0
 
@@ -48,7 +51,7 @@ Initial release:
 - Lazy runtime loading with browser audio unlocked from the Play gesture.
 - ESM and strict TypeScript declarations for bundler and NodeNext resolution;
   declaration maps and production source included.
-- Isolated tarball consumers verified with React/React DOM 18.3.1 and 19.3.0.
+- Support React 18 and 19.
 
 The React hook requires a browser/client component and user activation for audio.
 No CommonJS build or sample banks are included. The function registry covers a
