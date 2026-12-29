@@ -81,19 +81,19 @@
   "capabilities": {
     "npm": {
       "status": "verified",
-      "evidence": "2026-12-29: lint, typecheck, 228 tests and build passed at ed58454 on Node 24.15.0."
+      "evidence": "2026-12-29: lint, typecheck, 231 tests and build passed at cc7147b on Node 24.15.0."
     },
     "chromium": {
       "status": "verified",
-      "evidence": "2026-12-29: 62 Playwright tests passed at ed58454."
+      "evidence": "2026-12-29: 62 Playwright tests passed at cc7147b."
     },
     "windows-package-validation": {
       "status": "verified",
-      "evidence": "2026-12-29: npm run test:package passed on Windows and Ubuntu WSL at ed58454 with React 18 and 19."
+      "evidence": "2026-12-29: npm run test:package passed on Windows and Ubuntu WSL at cc7147b with React 18 and 19."
     },
     "audio-devices": {
       "status": "configured",
-      "evidence": "2026-12-29: iPad Play and Stop confirmed by the owner. Full listening and recovery matrix pending."
+      "evidence": "2026-12-29: owner confirmed iPad Play and Stop for rc.0 only. Real-device testing pending on rc.1."
     }
   },
   "permissions": {

@@ -4,8 +4,9 @@ Ngày 2026-12-29 · Bản thử cục bộ, chưa phát hành. Nguồn ứng vi�
 `ed5845471161f4b52f586320bfee58bf394be495` từ cây làm việc sạch.
 Các script và test bổ sung ở `00dd57d` không thay đổi mã phân phối.
 
-**Kết luận tạm thời của RSK-009b** — chưa đủ điều kiện phát hành. RSK-005
-đang đo liên tục 60 phút, WebKit chưa qua Play và ma trận thiết bị còn thiếu.
+**Không phát hành RC.0.** Thay bằng [RC.1](qa-rc.1.md) sau khi phát hiện
+việc đăng ký worklet lặp lại và siết giới hạn encoded cho dữ liệu đang đọc.
+Các kết quả thiết bị thật bên dưới chỉ áp dụng cho RC.0.
 
 ## Gói đã kiểm tra
 
@@ -118,6 +119,11 @@ im lặng sau Stop. JS heap không bao gồm toàn bộ bộ nhớ audio native.
 
 ## Phiên 60 phút
 
+**Không hoàn tất trên RC.0.** Lần đo từ 15:35:37 đến 16:23:40 ICT dừng
+khi tab Chromium crash sau 290 vòng và 29 lần mô phỏng gián đoạn. Máy có
+cảnh báo thiếu bộ nhớ ảo trong cùng đợt QA. Không xác định nguyên nhân
+crash từ dữ liệu này. Chuyển sang đo lại đầy đủ trên RC.1.
+
 Một lần chạy bị gián đoạn sau 143 vòng. Lần kế tiếp dừng sau 31 vòng
 hoàn chỉnh vì bộ đo còn thấy một kết nối sau Stop. Log cũ không cho biết
 loại node. Không cộng thời gian hai lần này vào lần đo chính.
@@ -147,6 +153,21 @@ Hai chế độ đều có 61 DOM node ở mọi mẫu và trở về 7 AudioHan
 1,4 MiB ở cả hai chế độ. Tăng trưởng chậm lại trong 50 vòng cuối, chênh
 lệch sau nghỉ giữa hai chế độ là 41.844 byte. Chưa đủ để kết luận không
 có rò rỉ, đặc biệt với bộ nhớ ngoài JS heap.
+
+Một phép đo sâu hơn với Long tone, 3 lượt Play mỗi vòng và 23 giây chờ
+trước khi chụp heap cho thấy `blink::WorkletPendingTasks` tăng từ 302
+lên 1.502 giữa vòng 50 và 250. Promise tăng từ 313 lên 1.513, trong khi
+AudioHandlers giữ ở 17. Phiên đo riêng này dừng do tab bị crash khi máy
+báo thiếu bộ nhớ ảo, sau hai mốc trên. Không có kết quả vòng 500 hoặc 750
+cho RC.0. Phiên 60 phút chạy trong trình duyệt riêng.
+
+Thử đối chứng trên Chromium 156.0.8078.4 bằng cách đếm các lần gọi
+`Worklet.addModule` và đối tượng còn giữ sau GC. Sau Play đầu và Stop bằng
+chuột, Strudel đã thực hiện 4 lượt nạp. Sau 40 lần Play/Stop bằng DOM,
+con số này lên 84, đúng bằng số WorkletPendingTasks. Khi chỉ nạp lặp
+một module rỗng trên AudioContext mới, không chạy Strudel, 81 lần nạp
+cũng để lại 81 tác vụ. Sau khi đóng và bỏ tham chiếu context, số này về 0.
+RC.1 tránh đăng ký lại trong mỗi lần Play của hook.
 
 ## Kiểm tra trên thiết bị thật
 

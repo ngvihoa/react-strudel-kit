@@ -1,10 +1,18 @@
 # Kế hoạch và tiến độ 0.2.0
 
-Cập nhật 2026-11-17. Đây là kế hoạch phát triển/phát hành trong repository;
+Cập nhật 2026-12-29. Đây là kế hoạch phát triển/phát hành trong repository;
 contract dành cho người tích hợp nằm trong [usage guide](usage.md), chi tiết
 triển khai và phép đo nằm trong [audio integration](audio-integration.md).
 
 ## Trạng thái hiện tại
+
+Ứng viên cục bộ hiện tại là [0.2.0-rc.1](workflow/rsk-020/qa-rc.1.md)
+từ `cc7147b` trên nhánh `work/rsk-020`. Đã sửa khởi tạo worklet lặp và
+giới hạn chung cho dữ liệu sample đang đọc lẫn đã giữ. Chưa phát hành.
+WebKit Linux lỗi Play đầu và thiếu bằng chứng thiết bị thật cho gói mới.
+Kết quả iPad thuộc [RC.0](workflow/rsk-020/qa-rc.0.md).
+
+## Mốc lịch sử trên main
 
 | Phần | Trạng thái đã xác minh ngày 2026-11-17 |
 | --- | --- |
@@ -66,7 +74,7 @@ Kết quả này gắn với commit đã nêu; release candidate có thay đổi
 
 ### 1. Chốt contract và kiểm chứng trước prerelease
 
-- [ ] Rà soát public API, error/abort semantics và thay đổi Stop/interruption
+- [x] Rà soát public API, error/abort semantics và thay đổi Stop/interruption
   so với `0.1.1`; ghi migration notes cho người tích hợp.
 - [ ] Nghe Play/Stop, thay pattern và volume ramps, nhất là tiếng giữ lâu và
   reverb; ghi nhận click/pop thay vì suy luận từ phép đo silence.
@@ -81,14 +89,13 @@ Kết quả này gắn với commit đã nêu; release candidate có thay đổi
 
 ### 2. Chuẩn bị candidate và phát hành thử — đề xuất tag `next`
 
-- [ ] Sau khi chốt contract và xử lý lỗi chặn, xác định version prerelease còn
-  trống trên npm. Giữ `0.2.0-m0.1` nếu source/contract đó vẫn là candidate;
-  nếu cần sửa, chọn prerelease mới và đồng bộ version/lockfile/changelog.
-- [ ] Chạy đầy đủ lint, unit, typecheck, site browser và tarball consumers theo
+- [x] Đối chiếu phiên bản còn trống cho RC.1, đồng bộ version, lockfile và
+  changelog. Cần kiểm tra lại registry trước khi phát hành.
+- [x] Chạy đầy đủ lint, unit, typecheck, site browser và tarball consumers theo
   [release guide](release-plan.md#kiểm-tra-trước-khi-phát-hành), từ commit sạch.
-- [ ] Xem file list tarball và nội dung README/CHANGELOG thực tế; loại internal
+- [x] Xem file list tarball và nội dung README/CHANGELOG thực tế; loại internal
   docs, agent instructions, tests, fixtures, scripts và tooling configs.
-- [ ] Lưu source commit, integrity và consumer matrix của đúng artifact đã thử;
+- [x] Lưu source commit, integrity và consumer matrix của đúng artifact đã thử;
   kiểm tra publish dry-run trên artifact đó.
 - [ ] Khi thực hiện release npm, publish đúng tarball với `--tag next`, giữ
   `latest` ở `0.1.1`; sau đó xác minh registry và cài lại bằng

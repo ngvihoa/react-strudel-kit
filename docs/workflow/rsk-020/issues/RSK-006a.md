@@ -19,6 +19,8 @@ Dùng consumer của đúng ứng viên để kiểm tra từng engine. Tách h�
 
 ## Comments
 
+2026-12-29 · [RC.1](../qa-rc.1.md) tại `cc7147b` cho cùng kết quả. Chromium và Firefox đạt. WebKit không có AudioContext trên Windows, lỗi Play đầu ở cả hai bản Linux.
+
 ed58454 · React 19.3.0, gói và integrity tại RSK-009a. node scripts/audio-qa.mjs matrix trên Windows đạt với Chromium 156.0.8078.4 và Firefox 157.0. WebKit 27.2 Windows thiếu AudioContext. node scripts/audio-qa.mjs matrix webkit trên WSL Ubuntu 26.04 lỗi Channel count cannot be 0 khi Play, destination hiện có 2 kênh nhưng maxChannelCount bằng 0. Không xác nhận Safari. Xem báo cáo QA trong docs/workflow/rsk-020.
 
 2026-12-29 · Kiểm tra lại trên cả WebKit WPE và GTK 27.2, cùng lỗi ở Play. Chromium và Firefox đạt thêm kiểm tra G4, phổ thấp, khôi phục context không tự phát, sample, clock và context đóng. Ma trận tổng thể chưa đạt. Xem [chi tiết](../qa-rc.0.md#kiểm-tra-audio-tự-động).
