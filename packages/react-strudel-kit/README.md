@@ -20,6 +20,10 @@ Install into an existing React application:
 npm install react-strudel-kit
 ```
 
+This README describes the 0.2 preview. Version 0.1.1 supports the first
+player below but omits the output and sample preparation APIs. To use those
+APIs, install a published 0.2 preview by its exact version when available.
+
 ## Play a typed pattern
 
 ```tsx
@@ -138,7 +142,6 @@ availability, musical values or raw JavaScript code.
 - [Sound Cookbook](https://react-strudel-kit.vercel.app/cookbook/kick)
 - [Runnable examples](https://react-strudel-kit.vercel.app/examples/simple-melody)
 - [Interactive Playground](https://react-strudel-kit.vercel.app/playground)
-- [Validation and tested versions](https://github.com/ngvihoa/react-strudel-kit/blob/main/docs/validation.md)
 
 ## Compatibility
 

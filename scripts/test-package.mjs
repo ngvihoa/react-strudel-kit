@@ -168,12 +168,17 @@ try {
   const artifacts = join(root, 'artifacts')
   mkdirSync(artifacts, { recursive: true })
   cpSync(tarball, join(artifacts, pack.filename))
+  // Keep the verified consumer build for browser and long-session checks.
+  const consumer = `consumer-${pack.shasum}`
+  const lastVersion = versions.at(-1).react
+  cpSync(join(work, `react-${lastVersion}`, 'dist'), join(artifacts, consumer, 'dist'), { recursive: true })
   writeFileSync(join(artifacts, 'package-validation.json'), JSON.stringify({
     name: pack.name, version: pack.version, filename: pack.filename,
     installSource: fromRegistry ? 'registry' : 'tarball',
     integrity: pack.integrity, shasum: pack.shasum,
     sourceCommit: run('git', ['rev-parse', 'HEAD']).trim(),
-    sourceDirty: Boolean(run('git', ['status', '--porcelain', '--untracked-files=no']).trim()),
+    sourceDirty: Boolean(run('git', ['status', '--porcelain']).trim()),
+    consumer, consumerReact: lastVersion,
     node: process.version, typescript: installedVersion('typescript'), vite: installedVersion('vite'),
     react: versions.map(version => version.react),
   }, null, 2) + '\n')

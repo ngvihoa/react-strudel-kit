@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.2.0-m0.1
+## 0.2.0-rc.0
+
+Upgrading from 0.1.1: existing Play, Update and Stop calls still work.
+If your app restores playback after an audio interruption, wait for a new
+user gesture. Use the output volume for live level changes and keep per-track
+gain in the pattern. Avoid applying the same master level twice.
 
 - Add output master volume with replaceable linear ramps, actual audio state,
   an interruption counter and a pull audio clock to the React hook.
