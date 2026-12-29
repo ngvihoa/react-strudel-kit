@@ -1,14 +1,16 @@
 # Kế hoạch và tiến độ 0.2.0
 
-Cập nhật 2026-12-29. Đây là kế hoạch phát triển/phát hành trong repository;
+Cập nhật 2026-12-30. Đây là kế hoạch phát triển/phát hành trong repository;
 contract dành cho người tích hợp nằm trong [usage guide](usage.md), chi tiết
 triển khai và phép đo nằm trong [audio integration](audio-integration.md).
 
 ## Trạng thái hiện tại
 
 Ứng viên cục bộ hiện tại là [0.2.0-rc.2](workflow/rsk-020/qa-rc.2.md)
-từ `687de6f` trên nhánh `work/rsk-020`. Đã sửa lỗi Play đầu trên WebKit
-Linux. Chromium, Firefox và WebKit WPE/GTK đều qua kiểm tra audio.
+từ `d945041` trên nhánh `work/rsk-020`. Sau khi cập nhật tài liệu, chỉ
+README và CHANGELOG trong gói khác bản `687de6f`. Dùng đúng SHA-512 mới.
+Xem [hướng dẫn nâng cấp](usage.md#upgrade-from-011) và
+[ví dụ chạy trên trang API](../src/content/OutputExample.tsx).
 Chủ dự án đã xác nhận chung cho iPad và đóng
 [RSK-006b](workflow/rsk-020/issues/RSK-006b.md). Các tình huống nghe và
 phục hồi riêng lẻ chưa có kết quả chi tiết. Máy này chưa đăng nhập npm.

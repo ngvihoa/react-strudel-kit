@@ -1,5 +1,8 @@
 # Validation
 
+For the current package, see the [RC.2 report](workflow/rsk-020/qa-rc.2.md).
+The dated audits below describe earlier builds.
+
 ## Automated checks
 
 Run `npm test -- --run`, `npm run lint`, `npm run typecheck` and `npm run test:e2e`.
@@ -9,7 +12,7 @@ selected with `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
 
 The suite covers:
 
-- All 27 routes at 375, 768, 1440 and 1920px, with no page-level horizontal overflow
+- All 28 routes at 375, 768, 1440 and 1920px, with no page-level horizontal overflow
   or links to unknown routes. Desktop and mobile Learn/Cookbook screenshots are
   saved under the ignored `test-results/` directory for visual review.
 - Automated axe accessibility checks on every route at 375 and 1440px, plus the
@@ -22,13 +25,20 @@ The suite covers:
 - Cancellation while audio resume is pending, followed by a working fresh Play.
   These tests delay the native resume promise; they do not replace the engine.
   Unit integration tests separately assert that cancelled requests never evaluate.
+- The API sample player retries an HTTP failure, prepares a WAV without
+  autoplay, starts it from the keyboard and waits for a new gesture after an
+  interruption. A closed context disables Play. The package README example
+  matches the running component and is typechecked on React 18 and 19.
 - A deliberately delayed runtime download: no Strudel runtime before Play,
   synchronous audio resume in the first gesture, successful playback after the
   download finishes, and no second runtime download on a later Play.
 
-Checks ran on Node 26.13.0 and Chromium. Automated tests verify application state,
-pattern evaluation and lifecycle behavior; they cannot establish audible quality.
-The 2026-11-02 audit passed 19 Vitest files / 164 tests and 31 Playwright tests, with
+Automated tests verify application state, pattern evaluation and lifecycle
+behavior. They cannot establish audible quality.
+
+## Original site audit — 2026-11-02
+
+The audit ran on Node 26.13.0 and Chromium. It passed 19 Vitest files / 164 tests and 31 Playwright tests, with
 lint, typecheck and production build passing. Learn/Cookbook screenshots were
 also visually reviewed at 375, 768 and 1440px.
 

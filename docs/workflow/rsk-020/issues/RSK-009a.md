@@ -19,7 +19,9 @@ Chốt bản thử sau khi kiểm tra công cụ, quy trình đóng gói và hai
 
 ## Comments
 
-2026-12-29 · Ứng viên hiện tại là [RC.2](../qa-rc.2.md) từ cây sạch `687de6f`. Đã đối chiếu version, SHA-512, 54 file và nội dung consumer. Windows và Linux đạt với React 18/19. Chỉ mô phỏng phát hành.
+2026-12-30 · [RC.2 sau cập nhật tài liệu](../qa-rc.2.md) từ cây sạch `d945041`. Gói có SHA-512 mới. Chỉ README và CHANGELOG thay đổi. Kiểm tra cả bốn ví dụ, cài từ cùng gói trên Windows và Linux với React 18/19. Mô phỏng phát hành thành công.
+
+2026-12-29 · [RC.2](../qa-rc.2.md) từ cây sạch `687de6f`. Đã đối chiếu version, SHA-512, 54 file và nội dung consumer. Windows và Linux đạt với React 18/19. Chỉ mô phỏng phát hành.
 
 2026-12-29 · [RC.1](../qa-rc.1.md) từ cây sạch `cc7147b` sửa khởi tạo audio và ngân sách stream. Giữ bản cũ để đối chiếu, không publish.
 

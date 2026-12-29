@@ -1,4 +1,9 @@
-# Audio output/state integration prototype
+# Audio output and state integration
+
+See the [RC.2 report](workflow/rsk-020/qa-rc.2.md) for current verification
+and the [upgrade guide](usage.md#upgrade-from-011) for application changes.
+
+## Prototype history
 
 Validated on 2026-11-05 for `react-strudel-kit@0.2.0-m0.1` with Node 26.13.0.
 This is a local prerelease integration prototype, not an npm publication or a

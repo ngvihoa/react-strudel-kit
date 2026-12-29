@@ -129,8 +129,27 @@ npm publish ./artifacts/react-strudel-kit-0.2.0-rc.2.tgz --access public --tag n
 ```
 
 Chỉ bỏ `--dry-run` sau khi chốt QA và nhận yêu cầu phát hành riêng. Xác
-thực trực tiếp với npm. Sau phát hành, đối chiếu `dist.integrity` và cả
-hai tag, rồi cài lại gói từ registry theo [kế hoạch 0.2.0](release-0.2.0.md).
+thực trực tiếp với npm. Bản mô phỏng có thể thành công khi chưa đăng nhập.
+Không dùng kết quả đó để kết luận tài khoản có quyền phát hành.
+
+### Xác minh sau khi phát hành RC.2
+
+Đối chiếu `dist.integrity` với [SHA-512 của gói đã thử](workflow/rsk-020/qa-rc.2.md#ứng-viên).
+Kiểm tra `next` trỏ tới `0.2.0-rc.2` và `latest` vẫn là `0.1.1`.
+Nếu có sai khác, dừng và tìm nguyên nhân trước khi đổi tag.
+
+```sh
+npm view react-strudel-kit@0.2.0-rc.2 version dist.integrity --json --registry=https://registry.npmjs.org
+npm view react-strudel-kit dist-tags --json --registry=https://registry.npmjs.org
+```
+
+Lưu bản sao tarball và `artifacts/package-validation.json` trước khi chạy
+`npm run test:package -- --registry` trên cùng môi trường đã đóng gói.
+Lệnh này đóng lại gói để so sánh integrity, cài từ npm với React 18/19
+và cập nhật metadata kiểm thử. Khác biệt LF/CRLF cũng làm đổi integrity.
+Ghi kết quả vào [kế hoạch 0.2.0](release-0.2.0.md) sau khi xác minh.
+Kiểm tra trang Installation, API và liên kết tài liệu trên website công khai
+trước khi thông báo bản thử.
 
 ### Ví dụ lịch sử cho 0.1.1
 

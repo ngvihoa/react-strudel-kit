@@ -1,15 +1,23 @@
-# React Strudel Kit 0.2.0-rc.2 · 29/12/2026
+# React Strudel Kit 0.2.0-rc.2 · 30/12/2026
 
-**RSK-006a đạt trên cả ba engine.** Đã sửa lỗi Play đầu trên WebKit Linux.
-Chủ dự án đã xác nhận chung cho iPad. Đã đóng RSK-006b. Chưa phát hành.
+**Đã kiểm tra gói cập nhật tài liệu. Chưa phát hành.** RSK-006a đạt
+trên cả ba engine. RSK-006b đóng theo xác nhận chung cho iPad trước khi
+đóng gói lại. Xem [giới hạn bằng chứng thiết bị](#thiết-bị-thật).
 
 ## Ứng viên
 
-- Commit sạch `687de6fdc200c3d271c028c70e5671a3af0f105e` trên `work/rsk-020`.
-- Gói Windows `artifacts/react-strudel-kit-0.2.0-rc.2.tgz`, 54 file, 78.470 byte.
-- Integrity `sha512-jynxMCapYaqtMkE5Y5Po5RJJvRQXZNU8sAs4TNy7yC8uB/CbGuSISIw7W06A8OO11yZz4+oPy/97Xt9kLRfMYg==`.
+- Commit sạch `d94504187c7a711464a9dead4ddddaee8b69d4a6` trên `work/rsk-020`.
+- Gói Windows `artifacts/react-strudel-kit-0.2.0-rc.2.tgz`, 54 file, 79.954 byte.
+- Integrity `sha512-8+rtMBF4b5EyP9fVd5pGEEAyTgmmF/PAabi6ZJd+JEQdqdYQh/RQYJzEMo/s8572eGu3AG0h8fO+fK8Yu0VJHw==`.
 - React 18.3.1 và 19.3.0, Node 24.15.0, TypeScript 6.0.3, Vite 8.4.6.
   Giữ nguyên `@strudel/web@1.3.0` và `@strudel/mini@1.2.6`.
+
+RC.2 chưa có trên registry nên giữ số phiên bản. Gói ngày 29/12 từ
+`687de6f` và báo cáo gốc được lưu riêng tại `artifacts/rc.2-687de6f/`.
+So sánh sau giải nén cho thấy chỉ README và CHANGELOG thay đổi. 52 file
+còn lại giống từng byte. Chỉ dùng gói có SHA-512 nêu trên nếu phát hành.
+File [chime.wav](../../../public/chime.wav) thuộc website và không nằm
+trong gói npm.
 
 ## Sửa lỗi WebKit
 
@@ -32,11 +40,15 @@ lại đoạn tương thích này và bỏ khi upstream đã xử lý đầu ra 
 
 ## Kết quả trên cùng tarball Windows
 
-Chạy `node scripts/audio-qa.mjs matrix` trên Windows. Trong Ubuntu 26.04
+Chạy `node scripts/audio-qa.mjs matrix chromium` và
+`node scripts/audio-qa.mjs matrix firefox` trên Windows. Trong Ubuntu 26.04
 WSL chạy `node scripts/audio-qa.mjs matrix webkit` với launcher WPE rồi GTK
 qua `PLAYWRIGHT_WEBKIT_EXECUTABLE_PATH`. Cả hai dùng bản build consumer
 React 19.3.0 đi kèm gói Windows. Dữ liệu cục bộ trong
-`artifacts/audio-matrix-0.2.0-rc.2-{win32,linux-wpe,linux-gtk}.json`.
+`artifacts/audio-matrix-0.2.0-rc.2-{win32-chromium,win32-firefox,linux-wpe,linux-gtk}.json`.
+Lượt WPE đầu không mở được thiết bị âm thanh khi chưa đặt `GST_PLUGIN_PATH`.
+Sau khi nạp plugin GStreamer, WPE đạt. GTK cần `gtk4-broadwayd` thay cho
+daemon GTK 3. Cả hai lượt thành công đều kiểm tra tín hiệu Web Audio.
 
 | Môi trường | Kênh hiện tại / tối đa | Kết quả |
 | --- | --- | --- |
@@ -44,40 +56,45 @@ React 19.3.0 đi kèm gói Windows. Dữ liệu cục bộ trong
 | Windows · Firefox 157.0 | 2 / 2 | Đạt |
 | WSL · WebKit WPE 27.2 | 2 / 0 | Đạt |
 | WSL · WebKit GTK 27.2 | 2 / 0 | Đạt |
-| Windows · WebKit 27.2 | Không đo được | Build thiếu AudioContext |
+| Windows · WebKit 27.2 | Không đo được | Build thiếu AudioContext ở lần kiểm tra trước, không chạy lại |
 
 Bốn lượt chạy có Web Audio đều đạt kiểm tra tín hiệu khi Play, đổi âm lượng
 trên âm ngân, Update sang G4, Stop, pattern im lặng, đổi nốt, suspend và
 resume không tự phát, Play lại, clock, sample WAV, retry và context đóng.
-Mỗi lượt có một context đã nối, 0 output sau Stop và 0 lỗi. Lệnh tổng hợp
-trên Windows báo chưa đủ engine do WebKit Windows không cung cấp Web Audio.
+Mỗi lượt có một context đã nối, 0 output sau Stop và 0 lỗi.
 Kết quả WebKit Linux không chứng nhận Safari trên thiết bị thật.
 
-`node scripts/audio-qa.mjs smoke` đạt 6 vòng trên Chromium trong 15,4 giây.
+`node scripts/audio-qa.mjs smoke` đạt 6 vòng trên Chromium trong 15,2 giây.
 Theo yêu cầu của chủ dự án, **không lặp bài 60 phút**. Kết quả 367 vòng
 và 36 lần gián đoạn thuộc [RC.1](qa-rc.1.md#phiên-60-phút). Không gán
 kết quả này cho RC.2.
 
 ## Kiểm tra dự án và phân phối
 
-- Windows, npm 10.8.2. `npm run lint`, `npm test -- --run --maxWorkers=2`
-  đạt 235/235 trong 24 file. `npm run build` gồm typecheck và prerender
+- Windows, npm 10.8.2. `npm run lint` đạt. `npm test -- --run --maxWorkers=2`
+  đạt 236/236 trong 24 file trên cả `a1a6041` và `d945041`.
+  `npm run build` gồm typecheck và prerender
   28 trang, 404, sitemap và robots. Vẫn có cảnh báo chunk lớn.
   `npm audit --audit-level=high` và `npm audit --omit=dev` đều báo 0.
-- `npm run test:e2e` trên Windows với Chromium đạt 62/62 trong 3,1 phút,
-  gồm đổi trang khi đang phát, Stop khi đang chờ audio và kết quả
-  Strudel trả về muộn sau khi phát pattern mới.
-- `npm run test:package` đạt trên Windows và Linux (npm 9.2.0) cho cả hai
-  phiên bản React, gồm bundler, NodeNext, README, build và playback.
-  Tarball đóng lại trên Linux có 76.822 byte, 20/54 file khác dấu xuống
-  dòng và toàn bộ nội dung khớp khi chuẩn hóa. Trên Linux, kiểm tra thêm
-  `npm run test:package -- --artifact` với **đúng gói Windows** cũng đạt.
+- `npm run test:e2e` đạt 58/63 trên `a1a6041`. Một bài hết thời gian
+  khi máy thiếu bộ nhớ. Bốn bài kiểm tra liên kết xem WAV như một trang.
+  Sau khi tách kiểm tra liên kết tải file, trên `d945041` chạy
+  `npm run test:e2e -- -g "all routes fit|every nested route|API prepares|API shows"`
+  đạt 7/7, gồm cả 5 bài trên và 2 bài API. Chạy riêng toàn bộ
+  `npm run test:e2e` trên `d945041` với `CI=true` đạt **63/63** trong
+  3,1 phút. Đã kiểm tra 375, 768, 1440 và 1920 px, axe ở 375 và 1440 px,
+  tải lỗi rồi thử lại, phát WAV bằng bàn phím, gián đoạn và context đóng.
+- Lượt `npm run test:package` đầu trên Windows dừng khi máy thiếu bộ nhớ.
+  Chạy riêng trên `d945041` đạt cho cả hai phiên bản React, gồm bundler,
+  NodeNext, bốn ví dụ README, build và playback. Trên Ubuntu WSL, `npm ci`
+  và `npm run test:package` đạt tại `a1a6041`. Sau khi cập nhật test,
+  `npm run test:package -- --artifact` đạt trên `d945041` với **đúng gói Windows**.
 - `npm view react-strudel-kit versions dist-tags --json` cho thấy RC.2
   chưa dùng, latest 0.1.1. Đã đối chiếu manifest, lockfile, danh sách
   file, README và CHANGELOG trong tarball. Không có tài liệu nội bộ hoặc
   mã kiểm thử đi kèm.
-- `npm publish ./artifacts/react-strudel-kit-0.2.0-rc.2.tgz --tag next --access public --dry-run --ignore-scripts`
-  mô phỏng thành công với cảnh báo chưa đăng nhập. Chưa xác nhận quyền
+- `npm publish ./artifacts/react-strudel-kit-0.2.0-rc.2.tgz --tag next --access public --dry-run --ignore-scripts --json`
+  trả về đúng SHA-512 và 54 file, có cảnh báo chưa đăng nhập. Chưa xác nhận quyền
   publish hoặc kết quả GitHub Actions. Không push, publish hay đổi tag.
 
 ## Thiết bị thật
@@ -86,7 +103,7 @@ Theo [phạm vi RSK-006b v1.1](issues/RSK-006b.md#phạm-vi-v11), một iPad
 là đủ. Mac, iPhone và Android chưa được kiểm chứng và không chặn nghiệm thu.
 Lúc 23:44 ICT ngày 29/12/2026, chủ dự án trả lời “xác nhận” khi được
 đề nghị chốt kết quả iPad cho RC.2. Đã đóng ticket theo xác nhận chung này.
-Máy chủ tạm phục vụ demo React 19.3.0 từ đúng gói trên nhưng không ghi nhận
+Máy chủ tạm phục vụ demo React 19.3.0 từ gói `687de6f` nhưng không ghi nhận
 lượt tải từ thiết bị khác. Không thể xác minh độc lập phiên thử RC.2 qua
 nhật ký. Đã đóng máy chủ và kiểm tra cổng, không thay đổi firewall.
 
@@ -97,7 +114,15 @@ reverb, ramp, click/pop, khóa màn hình, đổi đầu ra và phát lại.
 
 ## Tự review và kết luận
 
-Đối chiếu `4ad175d..687de6f` với [đặc tả v1](spec-v1.md), tập trung vào
+Đối chiếu `687de6f..d945041` với [đặc tả v1](spec-v1.md). README và
+website phân biệt bản mặc định với tag thử nghiệm chưa phát hành. Test đối
+chiếu ví dụ React trong README với [mã đang chạy](../../../src/content/OutputExample.tsx).
+Đã kiểm tra liên kết nội bộ, bản prerender và file WAV trong bản build.
+Không phát hiện vi phạm quy tắc đóng gói. Chưa chạy GitHub Actions hay
+triển khai website. Bài 60 phút và kiểm tra thiết bị vẫn lần lượt là
+`skipped` và `pending` trong T3. Không gán kết quả cũ cho gói mới.
+
+Lần trước đã đối chiếu `4ad175d..687de6f` với đặc tả, tập trung vào
 thay đổi sau `cc7147b`. Không phát hiện vi phạm quy ước repo hay lỗi mới
 trong phần sửa WebKit. Đã kiểm tra việc khôi phục thuộc tính cả khi tạo
 controller thất bại và đường khởi tạo thông thường khi số kênh tối đa dương.
