@@ -1,8 +1,8 @@
 # Kế hoạch phát hành npm
 
-Ứng viên cục bộ hiện tại là `0.2.0-rc.2`. Xem [kế hoạch 0.2.0](release-0.2.0.md)
-và [báo cáo QA](workflow/rsk-020/qa-rc.2.md). Bản thử dùng tag `next`.
-Giữ nguyên `latest` ở `0.1.1`. Chưa phát hành 0.2.
+Ngày 30/12/2026 (ICT) đã phát hành [0.2.0-rc.2](https://www.npmjs.com/package/react-strudel-kit/v/0.2.0-rc.2)
+với tag `next`. Tag `latest` vẫn là `0.1.1`. Xem [kế hoạch 0.2.0](release-0.2.0.md)
+và [kết quả kiểm tra registry](workflow/rsk-020/qa-rc.2.md#phát-hành-npm).
 
 Các mục hoàn thành của 0.1.x bên dưới là lịch sử phát hành; quy trình kiểm thử
 và đóng gói tiếp tục dùng cho candidate mới. Version `0.1.1` trong lệnh ví dụ
@@ -116,6 +116,8 @@ publish trong trình duyệt npm.
 ## Quy trình tái lập
 
 ### Kiểm tra RC.2 trước khi phát hành
+
+Đây là quy trình đã thực hiện cho RC.2. Không phát hành lại cùng phiên bản.
 
 Kiểm tra phiên bản còn trống, tài khoản có quyền, danh sách file, README và
 CHANGELOG. So sánh SHA-512 với báo cáo QA mới nhất. Dừng nếu khác, kể cả

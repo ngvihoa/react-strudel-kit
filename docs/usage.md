@@ -17,15 +17,14 @@ The default install is 0.1.1. Its hook exposes `play`, `update`, `stop`,
 
 ## Upgrade from 0.1.1
 
-Check [published versions](https://www.npmjs.com/package/react-strudel-kit?activeTab=versions)
-first. If you do not see the `next` tag yet, stay on 0.1.1.
-Once the preview is tagged, install it in your React app:
+The [0.2.0-rc.2 preview](https://www.npmjs.com/package/react-strudel-kit/v/0.2.0-rc.2)
+is available under the `next` tag. Install it in your React app:
 
 ```sh
 npm install react-strudel-kit@next
 ```
 
-To pin this candidate once published, use
+To pin this specific version, use
 `npm install --save-exact react-strudel-kit@0.2.0-rc.2`. Keep your imports
 and current Play, Update and Stop handlers.
 

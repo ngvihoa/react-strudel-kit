@@ -20,8 +20,9 @@ npm install react-strudel-kit
 
 The default install gives you 0.1.1. For live output volume, sample preparation
 and interruption handling, see [Upgrading to the 0.2 preview](docs/usage.md#upgrade-from-011)
-and the [changelog](packages/react-strudel-kit/CHANGELOG.md). Once the
-preview is published under `next`, use `npm install react-strudel-kit@next`.
+and the [changelog](packages/react-strudel-kit/CHANGELOG.md). Install the
+[0.2.0-rc.2 preview](https://www.npmjs.com/package/react-strudel-kit/v/0.2.0-rc.2)
+with `npm install react-strudel-kit@next`.
 
 Requires React 18 or later, an ESM-capable bundler and a browser with Web Audio.
 Use the playback hook in a browser/client component. TypeScript declarations

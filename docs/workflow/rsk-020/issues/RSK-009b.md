@@ -19,6 +19,8 @@ Tổng hợp các báo cáo trên đúng gói 009a, kể cả mục chưa đo đ
 
 ## Comments
 
+2026-12-30 · Theo lệnh phát hành riêng của chủ dự án, đã [phát hành RC.2](../qa-rc.2.md#phát-hành-npm) từ `d945041` với tag `next`. Giữ `latest` ở 0.1.1. Chủ dự án chấp nhận ngoại lệ cho hai mục QA âm thanh riêng lần này. Đã khôi phục cấu hình ban đầu.
+
 2026-12-30 · Đã kiểm tra [gói cập nhật tài liệu](../qa-rc.2.md) tại `d945041`. Giữ giới hạn bằng chứng thiết bị và thời lượng cũ. Chưa đăng nhập npm, chưa chạy hosted CI và chưa phát hành.
 
 2026-12-29 23:44 ICT · Chủ dự án xác nhận chung cho iPad trên [RC.2](../qa-rc.2.md#thiết-bị-thật). Đã đóng RSK-006b, giữ nguyên các giới hạn về bằng chứng từng thao tác. Chưa phát hành. Máy này chưa đăng nhập npm, bài 60 phút thuộc RC.1 và kiểm tra thiết bị chi tiết vẫn chưa đủ dữ liệu.

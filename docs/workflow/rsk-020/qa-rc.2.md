@@ -1,8 +1,30 @@
 # React Strudel Kit 0.2.0-rc.2 · 30/12/2026
 
-**Đã kiểm tra gói cập nhật tài liệu. Chưa phát hành.** RSK-006a đạt
+**Đã phát hành RC.2 với tag `next`.** RSK-006a đạt
 trên cả ba engine. RSK-006b đóng theo xác nhận chung cho iPad trước khi
 đóng gói lại. Xem [giới hạn bằng chứng thiết bị](#thiết-bị-thật).
+
+## Phát hành npm
+
+[Bản thử 0.2.0-rc.2](https://www.npmjs.com/package/react-strudel-kit/v/0.2.0-rc.2)
+được registry ghi nhận ngày 30/12/2026 lúc 00:34:54 ICT. Chủ dự án yêu
+cầu phát hành và đồng ý ngoại lệ QA chỉ cho RC.2 với tag `next`. Không
+áp dụng cho stable hay các bản sau. Đã khôi phục cấu hình ban đầu và đăng
+xuất phiên npm tạm. Không push GitHub, tạo tag Git hay triển khai website.
+
+- Lần xác thực đầu hết hạn. Đã kiểm tra registry chưa có RC.2 trước khi
+  thử lại. npm 11.6.2 xác thực qua trình duyệt và đăng đúng tarball bằng
+  `npm publish ./artifacts/react-strudel-kit-0.2.0-rc.2.tgz --access public --tag next --ignore-scripts --registry=https://registry.npmjs.org/`.
+- `npm dist-tag ls react-strudel-kit` xác nhận `next: 0.2.0-rc.2` và
+  `latest: 0.1.1`. [Metadata công khai](https://registry.npmjs.org/react-strudel-kit/0.2.0-rc.2)
+  và file tải từ đường dẫn mặc định khớp SHA-512 dưới đây.
+- Lượt cài đầu gặp 404 được lưu trong bộ nhớ đệm trước khi gói xuất hiện.
+  Khi đường dẫn trả HTTP 200, `npm run test:package -- --registry` trên
+  Windows tại `d7248c9` đạt cả React 18.3.1 và 19.3.0. Đã kiểm tra cài đặt
+  công khai, khai báo kiểu bundler và NodeNext, ví dụ README, build, phát,
+  cập nhật, dừng và unmount. Lưu metadata trong
+  `artifacts/package-registry-0.2.0-rc.2.json`. Gói đóng lại giống từng
+  byte với bản đã phát hành từ `d945041`.
 
 ## Ứng viên
 
@@ -12,7 +34,7 @@ trên cả ba engine. RSK-006b đóng theo xác nhận chung cho iPad trước k
 - React 18.3.1 và 19.3.0, Node 24.15.0, TypeScript 6.0.3, Vite 8.4.6.
   Giữ nguyên `@strudel/web@1.3.0` và `@strudel/mini@1.2.6`.
 
-RC.2 chưa có trên registry nên giữ số phiên bản. Gói ngày 29/12 từ
+Trước khi phát hành, RC.2 chưa có trên registry nên giữ số phiên bản. Gói ngày 29/12 từ
 `687de6f` và báo cáo gốc được lưu riêng tại `artifacts/rc.2-687de6f/`.
 So sánh sau giải nén cho thấy chỉ README và CHANGELOG thay đổi. 52 file
 còn lại giống từng byte. Chỉ dùng gói có SHA-512 nêu trên nếu phát hành.
@@ -69,7 +91,7 @@ Theo yêu cầu của chủ dự án, **không lặp bài 60 phút**. Kết qu�
 và 36 lần gián đoạn thuộc [RC.1](qa-rc.1.md#phiên-60-phút). Không gán
 kết quả này cho RC.2.
 
-## Kiểm tra dự án và phân phối
+## Kiểm tra trước khi phát hành
 
 - Windows, npm 10.8.2. `npm run lint` đạt. `npm test -- --run --maxWorkers=2`
   đạt 236/236 trong 24 file trên cả `a1a6041` và `d945041`.
@@ -94,8 +116,8 @@ kết quả này cho RC.2.
   file, README và CHANGELOG trong tarball. Không có tài liệu nội bộ hoặc
   mã kiểm thử đi kèm.
 - `npm publish ./artifacts/react-strudel-kit-0.2.0-rc.2.tgz --tag next --access public --dry-run --ignore-scripts --json`
-  trả về đúng SHA-512 và 54 file, có cảnh báo chưa đăng nhập. Chưa xác nhận quyền
-  publish hoặc kết quả GitHub Actions. Không push, publish hay đổi tag.
+  trả về đúng SHA-512 và 54 file. Đã kiểm tra lại sau khi đăng nhập trước
+  khi thực hiện lệnh phát hành.
 
 ## Thiết bị thật
 
@@ -129,7 +151,6 @@ controller thất bại và đường khởi tạo thông thường khi số kê
 Giới hạn đã nêu ở [RSK-002](issues/RSK-002.md) vẫn áp dụng cho tác dụng
 phụ của JavaScript tùy ý trên trạng thái toàn cục của Strudel.
 
-**Đã đóng 14/14 ticket. Chưa phát hành RC.2.** Xác nhận của chủ dự án
+**Đã đóng 14/14 ticket và phát hành bản thử.** Xác nhận của chủ dự án
 khép lại RSK-006b. Kiểm tra chi tiết trên thiết bị vẫn thiếu bằng chứng
-và kết quả 60 phút thuộc RC.1. Quy trình tự động chưa đủ điều kiện phát hành.
-`npm whoami` trả về `ENEEDAUTH` trên máy này. Chưa có lệnh phát hành riêng.
+và kết quả 60 phút thuộc RC.1. Chưa phê duyệt phát hành bản stable.

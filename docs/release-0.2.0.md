@@ -6,15 +6,16 @@ triển khai và phép đo nằm trong [audio integration](audio-integration.md)
 
 ## Trạng thái hiện tại
 
-Ứng viên cục bộ hiện tại là [0.2.0-rc.2](workflow/rsk-020/qa-rc.2.md)
-từ `d945041` trên nhánh `work/rsk-020`. Sau khi cập nhật tài liệu, chỉ
-README và CHANGELOG trong gói khác bản `687de6f`. Dùng đúng SHA-512 mới.
+Đã phát hành [0.2.0-rc.2](https://www.npmjs.com/package/react-strudel-kit/v/0.2.0-rc.2)
+từ `d945041` trên nhánh `work/rsk-020` với tag `next`. Tag `latest` vẫn
+là `0.1.1`. [Báo cáo QA](workflow/rsk-020/qa-rc.2.md#phát-hành-npm) ghi
+SHA-512 và kết quả cài đặt lại từ registry.
 Xem [hướng dẫn nâng cấp](usage.md#upgrade-from-011) và
 [ví dụ chạy trên trang API](../src/content/OutputExample.tsx).
 Chủ dự án đã xác nhận chung cho iPad và đóng
 [RSK-006b](workflow/rsk-020/issues/RSK-006b.md). Các tình huống nghe và
-phục hồi riêng lẻ chưa có kết quả chi tiết. Máy này chưa đăng nhập npm.
-Chưa phát hành.
+phục hồi riêng lẻ chưa có kết quả chi tiết. Ngoại lệ QA cho thiết bị và
+thời lượng chỉ áp dụng cho RC.2. Bản stable chưa phát hành.
 
 ## Mốc lịch sử trên main
 
@@ -93,24 +94,20 @@ Kết quả này gắn với commit đã nêu; release candidate có thay đổi
 - [ ] Ghi phép đo peak/loudness nếu muốn đưa ra cam kết tương ứng; hiện chưa có
   chứng nhận true peak, loudness hay chuyển đoạn không click.
 
-### 2. Chuẩn bị candidate và phát hành thử — đề xuất tag `next`
+### 2. Đã phát hành bản thử với tag `next`
 
 - [x] Đối chiếu phiên bản còn trống cho RC.2, đồng bộ version, lockfile và
-  changelog. Cần kiểm tra lại registry trước khi phát hành.
+  changelog. Đã kiểm tra lại registry trước khi phát hành.
 - [x] Chạy đầy đủ lint, unit, typecheck, site browser và tarball consumers theo
   [release guide](release-plan.md#kiểm-tra-trước-khi-phát-hành), từ commit sạch.
 - [x] Xem file list tarball và nội dung README/CHANGELOG thực tế; loại internal
   docs, agent instructions, tests, fixtures, scripts và tooling configs.
 - [x] Lưu source commit, integrity và consumer matrix của đúng artifact đã thử;
   kiểm tra publish dry-run trên artifact đó.
-- [ ] Khi thực hiện release npm, publish đúng tarball với `--tag next`, giữ
-  `latest` ở `0.1.1`; sau đó xác minh registry và cài lại bằng
+- [x] Đã publish đúng tarball với `--tag next`, giữ `latest` ở `0.1.1`,
+  xác minh registry và cài lại bằng
   `npm run test:package -- --registry` tại checkout cùng version.
-- [ ] Cập nhật tiến độ, version/tag và link bằng chứng sau khi registry xác nhận.
-
-Đây là kế hoạch phát hành tiếp theo, chưa phải một lần publish đã thực hiện.
-Quy trình tarball consumer tự lấy version từ package manifest; không dùng lệnh
-ví dụ `0.1.1` trong lịch sử release để phát hành candidate 0.2.
+- [x] Cập nhật tiến độ, version/tag và link bằng chứng sau khi registry xác nhận.
 
 ### 3. Tích hợp và ổn định prerelease
 
