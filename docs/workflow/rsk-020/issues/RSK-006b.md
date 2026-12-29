@@ -1,6 +1,6 @@
 # RSK-006b · Kiểm tra nghe và phục hồi trên thiết bị thật
 
-Status: draft
+Status: pending
 
 Blocked by: RSK-009a
 
@@ -18,3 +18,5 @@ Nguồn: [Đặc tả v1](../spec-v1.md) · [Kế hoạch v1](../tickets-v1.md)
 Áp dụng các yêu cầu chung trong kế hoạch v1.
 
 ## Comments
+
+ed58454 · Windows chưa nhận iPad qua USB, chưa có Android trong adb devices. Chưa có kết quả nghe thật, thử sleep/lock hay thay thiết bị. Kết quả WebKit trên máy tính không thay thế các lượt kiểm tra này.

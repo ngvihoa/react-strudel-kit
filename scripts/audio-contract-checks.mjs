@@ -4,9 +4,29 @@ import { expect } from '@playwright/test'
 export async function installOutputProbe(page) {
   await page.addInitScript(() => {
     const records = []
+    const seen = new WeakSet()
+    let contexts = 0
+    let lastContext
+    let destination
+    let sources = 0
+    for (const { prototype } of [OscillatorNode, AudioBufferSourceNode, ConstantSourceNode]) {
+      const start = prototype.start
+      prototype.start = function (...args) {
+        const result = Reflect.apply(start, this, args)
+        if (this.context instanceof AudioContext) {
+          sources++
+          this.addEventListener('ended', () => { sources-- }, { once: true })
+        }
+        return result
+      }
+    }
     let resumes = 0
     const resume = AudioContext.prototype.resume
-    AudioContext.prototype.resume = function () { resumes++; return resume.call(this) }
+    AudioContext.prototype.resume = function () {
+      resumes++
+      destination = this.destination
+      return resume.call(this)
+    }
     const connect = AudioNode.prototype.connect
     const disconnect = AudioNode.prototype.disconnect
     AudioNode.prototype.connect = function (destination, ...ports) {
@@ -15,34 +35,45 @@ export async function installOutputProbe(page) {
         const analyser = this.context.createAnalyser()
         analyser.fftSize = 4096
         Reflect.apply(connect, this, [analyser])
-        records.push({ source: this, analyser, active: true })
+        lastContext = this.context
+        if (!seen.has(lastContext)) {
+          seen.add(lastContext)
+          contexts++
+        }
+        records.push({ source: this, analyser })
       }
       return result
     }
     AudioNode.prototype.disconnect = function (...args) {
       const result = Reflect.apply(disconnect, this, args)
-      for (const record of records) {
-        if (record.source === this && (!args.length || args[0] === this.context.destination)) record.active = false
+      // The probe itself must not retain disconnected graphs during the hour-long run.
+      for (let i = records.length - 1; i >= 0; i--) {
+        const record = records[i]
+        if (record.source !== this || (args.length && args[0] !== this.context.destination)) continue
+        if (args.length) Reflect.apply(disconnect, this, [record.analyser])
+        records.splice(i, 1)
       }
       return result
     }
     window.__outputSpec = {
       resumes: () => resumes,
-      active: () => records.filter((record) => record.active).length,
-      contexts: () => new Set(records.map(({ analyser }) => analyser.context)).size,
-      rms: () => Math.max(0, ...records.filter((record) => record.active).map(({ analyser }) => {
+      channels: () => destination && ({ current: destination.channelCount, max: destination.maxChannelCount }),
+      active: () => records.length,
+      contexts: () => contexts,
+      sources: () => sources,
+      rms: () => Math.max(0, ...records.map(({ analyser }) => {
         const data = new Float32Array(analyser.fftSize)
         analyser.getFloatTimeDomainData(data)
         return Math.sqrt(data.reduce((sum, value) => sum + value * value, 0) / data.length)
       })),
-      lowBand: () => Math.max(-Infinity, ...records.filter((record) => record.active).map(({ analyser }) => {
+      lowBand: () => Math.max(-Infinity, ...records.map(({ analyser }) => {
         const data = new Float32Array(analyser.frequencyBinCount)
         analyser.getFloatFrequencyData(data)
         const hz = analyser.context.sampleRate / analyser.fftSize
         return Math.max(...data.slice(Math.ceil(40 / hz), Math.floor(160 / hz) + 1))
       })),
-      suspend: () => records.at(-1).analyser.context.suspend(),
-      close: () => records.at(-1).analyser.context.close(),
+      suspend: () => lastContext.suspend(),
+      close: () => lastContext.close(),
     }
   })
 }

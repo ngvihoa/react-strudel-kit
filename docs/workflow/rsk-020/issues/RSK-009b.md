@@ -1,6 +1,6 @@
 # RSK-009b · Kết luận mức sẵn sàng của bản thử 0.2.0
 
-Status: draft
+Status: blocked
 
 Blocked by: RSK-005, RSK-006a, RSK-006b
 
@@ -18,3 +18,5 @@ Tổng hợp các báo cáo trên đúng gói 009a, kể cả mục chưa đo đ
 Áp dụng các yêu cầu chung trong kế hoạch v1.
 
 ## Comments
+
+Chờ kết quả RSK-005 và RSK-006b. Không thực hiện phát hành.
