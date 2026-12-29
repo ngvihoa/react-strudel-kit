@@ -93,7 +93,7 @@
     },
     "audio-devices": {
       "status": "configured",
-      "evidence": "2026-12-29: owner confirmed iPad Play and Stop for rc.0 only. Real-device testing pending on rc.1."
+      "evidence": "2026-12-29: owner verified playback on the same iPad on rc.0 and rc.1. Recovery details and remaining platforms pending."
     }
   },
   "permissions": {

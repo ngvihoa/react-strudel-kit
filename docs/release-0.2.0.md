@@ -9,8 +9,8 @@ triển khai và phép đo nằm trong [audio integration](audio-integration.md)
 Ứng viên cục bộ hiện tại là [0.2.0-rc.1](workflow/rsk-020/qa-rc.1.md)
 từ `cc7147b` trên nhánh `work/rsk-020`. Đã sửa khởi tạo worklet lặp và
 giới hạn chung cho dữ liệu sample đang đọc lẫn đã giữ. Chưa phát hành.
-WebKit Linux lỗi Play đầu và thiếu bằng chứng thiết bị thật cho gói mới.
-Kết quả iPad thuộc [RC.0](workflow/rsk-020/qa-rc.0.md).
+WebKit Linux lỗi Play đầu. Người dùng đã thử iPad trên cả RC.0 và RC.1.
+Còn thiếu kết quả phục hồi chi tiết và các thiết bị khác.
 
 ## Mốc lịch sử trên main
 

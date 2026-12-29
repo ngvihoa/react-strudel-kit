@@ -1,7 +1,8 @@
 # React Strudel Kit 0.2.0-rc.1 · Kiểm chứng cục bộ
 
 Ngày 2026-12-29. **Chưa đủ điều kiện phát hành.** Bản này thay thế
-[RC.0](qa-rc.0.md). Chưa có kết quả thiết bị thật cho gói mới.
+[RC.0](qa-rc.0.md). iPad đã chạy được, còn thiếu kiểm chứng trên các
+thiết bị khác và WebKit Linux chưa qua Play đầu.
 
 ## Nguồn và gói
 
@@ -81,10 +82,10 @@ Safari. Không thay đổi số kênh trong bộ đo. Ma trận tổng thể ch�
 
 ### Phiên 60 phút
 
-**Đã tạm dừng theo yêu cầu.** Mẫu cuối ở 29 phút 21 giây, 179 vòng và
-17 lần gián đoạn. Chưa đủ thời lượng nghiệm thu. Xem [checkpoint](checkpoint.md).
+Lần đo lúc 16:17:35 ICT tạm dừng ở 29 phút 21 giây, 179 vòng và
+17 lần gián đoạn. Đã lưu riêng [checkpoint](checkpoint.md).
 
-Chạy `node scripts/audio-qa.mjs hour` từ 16:17:35 ICT trên Windows,
+Chạy lại `node scripts/audio-qa.mjs hour` từ 21:58:50 ICT trên Windows,
 Chromium 156.0.8078.4. Đọc các cửa sổ 10 phút bằng
 `node scripts/audio-hour-report.mjs`. Mỗi vòng phát âm ngân, ramp về 0
 rồi khôi phục, Update sang G4, Stop, phát im lặng, đổi sang âm cao rồi
@@ -96,9 +97,19 @@ kết nối hẹn giờ có gain bằng 0 của Strudel và yêu cầu biến m�
 kiểm tra tiếp theo với timeout 300 ms. Không suy ra mức bộ nhớ native,
 context chưa từng nối đầu ra hoặc chất lượng nghe thực tế từ các số này.
 
-## Bằng chứng còn thiếu
+## Kiểm tra trên iPad
 
-Chưa có kết quả nghe trên RC.1. iPad đã xác nhận nghe được và Stop tắt
-tiếng ở RC.0. Không chuyển kết quả đó sang bản mới. Cần đối chiếu riêng
-Safari trên macOS, iPhone, iPad và Chrome trên Android theo [các bước nghe](qa-rc.0.md#kiểm-tra-trên-thiết-bị-thật).
-Chưa có GitHub Actions cho revision này. Không mở rộng cam kết hỗ trợ.
+Ngày 29/12/2026 khoảng 22:06 ICT, người dùng thử lại trên cùng iPad qua
+Wi-Fi. Sau lần truy cập đầu bị timeout, người dùng xác nhận đã thấy các nút
+và chạy được. Máy chủ ghi nhận tải HTML, cả hai JS và WAV của consumer
+React 19.3.0 nêu trên. Đã đóng máy chủ tạm, không thay firewall.
+
+Người dùng báo kết quả nghe và khóa màn hình giống buổi chiều. Theo đối
+chiếu với xác nhận trước đó, Play có tiếng và Stop tắt. Chưa đủ thông tin
+để xác định âm có tự phát lại sau mở khóa hay cần Play mới. Chưa có kết
+luận riêng về Update, âm ngân, reverb, ramp, click/pop, đổi tai nghe hoặc
+phát WAV. Chưa ghi nhận phiên bản iPadOS và trình duyệt.
+
+Chưa thử Safari trên macOS, iPhone và Chrome trên Android theo
+[các bước nghe](qa-rc.0.md#kiểm-tra-trên-thiết-bị-thật). Chưa có GitHub
+Actions cho revision này. Không mở rộng cam kết hỗ trợ.

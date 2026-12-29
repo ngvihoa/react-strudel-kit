@@ -1,5 +1,8 @@
 # Tạm dừng RSK-020 · 29/12/2026, 16:46 ICT
 
+> Đây là mốc lịch sử. Đã tiếp tục lúc 21:58 ICT cùng ngày. Xem
+> [báo cáo RC.1](qa-rc.1.md) để biết kết quả sau mốc này.
+
 Theo yêu cầu của chủ dự án, đã dừng cả hai tiến trình QA và đóng máy chủ
 thử iPad. Không còn bài đo chạy nền. Chưa push, merge, tạo PR hay publish.
 
