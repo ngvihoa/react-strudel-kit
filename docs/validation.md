@@ -1,6 +1,6 @@
 # Validation
 
-For the current package, see the [RC.2 report](workflow/rsk-020/qa-rc.2.md).
+For the current package, see the [0.2.0 release report](workflow/rsk-020/qa-0.2.0.md).
 The dated audits below describe earlier builds.
 
 ## Automated checks

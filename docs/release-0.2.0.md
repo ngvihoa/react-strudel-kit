@@ -6,16 +6,15 @@ triển khai và phép đo nằm trong [audio integration](audio-integration.md)
 
 ## Trạng thái hiện tại
 
-Đã phát hành [0.2.0-rc.2](https://www.npmjs.com/package/react-strudel-kit/v/0.2.0-rc.2)
-từ `d945041` trên nhánh `work/rsk-020` với tag `next`. Tag `latest` vẫn
-là `0.1.1`. [Báo cáo QA](workflow/rsk-020/qa-rc.2.md#phát-hành-npm) ghi
-SHA-512 và kết quả cài đặt lại từ registry.
-Xem [hướng dẫn nâng cấp](usage.md#upgrade-from-011) và
-[ví dụ chạy trên trang API](../src/content/OutputExample.tsx).
-Chủ dự án đã xác nhận chung cho iPad và đóng
-[RSK-006b](workflow/rsk-020/issues/RSK-006b.md). Các tình huống nghe và
-phục hồi riêng lẻ chưa có kết quả chi tiết. Ngoại lệ QA cho thiết bị và
-thời lượng chỉ áp dụng cho RC.2. Bản stable chưa phát hành.
+Đã phát hành [0.2.0](https://www.npmjs.com/package/react-strudel-kit/v/0.2.0)
+với tag `latest` từ `3df7436` trên nhánh `work/rsk-020`. Tag `next` vẫn trỏ tới
+[RC.2](workflow/rsk-020/qa-rc.2.md). Đã xác minh SHA-512 và cài lại bản
+chính thức trên React 18/19. Xem [báo cáo](workflow/rsk-020/qa-0.2.0.md)
+và [hướng dẫn nâng cấp](usage.md#upgrade-from-011).
+
+Chủ dự án duyệt riêng bản chính thức với kết quả 60 phút của RC.1 và
+xác nhận iPad đã có, gồm cả khóa màn hình và đổi đầu ra. Không yêu cầu
+chạy lại hai bài này. Phạm vi thiết bị theo [RSK-006b](workflow/rsk-020/issues/RSK-006b.md).
 
 ## Mốc lịch sử trên main
 
@@ -27,10 +26,7 @@ thời lượng chỉ áp dụng cho RC.2. Bản stable chưa phát hành.
 | Kiểm thử tự động | [Hosted CI](https://github.com/ngvihoa/react-strudel-kit/actions/runs/44072809487) thành công trên đúng commit source |
 | Quyết định phát hành | Chưa phát hành 0.2; đề xuất thử qua tag `next` trước stable |
 
-Push code lên `main` không publish npm: workflow hiện chỉ kiểm thử và lưu artifact.
-App cài `react-strudel-kit` từ npm vẫn nhận bản `0.1.1`; API dưới đây chỉ có trong
-source/tarball prerelease cho đến khi phát hành. Chưa đặt ngày phát hành stable;
-tiến độ phụ thuộc các điều kiện hoàn thành bên dưới.
+Tại mốc này npm vẫn ở 0.1.1. Workflow trên `main` chỉ kiểm thử và lưu artifact.
 
 ## Phạm vi đã triển khai
 
@@ -75,19 +71,19 @@ rapid intents, suspend/resume/close, khôi phục bằng Play mới và sample p
 Chúng không thay thế việc nghe thực tế, thử thiết bị hay kiểm tra ổn định dài hạn.
 Kết quả này gắn với commit đã nêu; release candidate có thay đổi phải chạy lại.
 
-## Các bước còn lại
+## Các bước nghiệm thu và phát hành
 
 ### 1. Chốt contract và kiểm chứng trước prerelease
 
 - [x] Rà soát public API, error/abort semantics và thay đổi Stop/interruption
   so với `0.1.1`; ghi migration notes cho người tích hợp.
-- [ ] Nghe Play/Stop, thay pattern và volume ramps, nhất là tiếng giữ lâu và
-  reverb; ghi nhận click/pop thay vì suy luận từ phép đo silence.
+- [x] Ghi nhận xác nhận nghe thử trên iPad của chủ dự án. Không suy ra
+  chất lượng click/pop từ phép đo im lặng.
 - [x] [Phiên 60 phút RC.1](workflow/rsk-020/qa-rc.1.md#phiên-60-phút) đạt
   367 vòng và 36 lần ngắt, đã rà context, output, nguồn và JS heap.
   Ngân sách sample được kiểm tra riêng bằng unit test và consumer.
-- [ ] Thử sleep/lock và rút/đổi thiết bị audio; ghi trạng thái quan sát được,
-  lỗi và cách người dùng phục hồi. Hiện chưa chứng nhận các tình huống này.
+- [x] Ghi nhận đã thử khóa/mở màn hình và đổi đầu ra trên iPad.
+  Sau gián đoạn, ứng dụng yêu cầu nhấn Play lại.
 - [x] Chọn iPad làm thiết bị nghiệm thu duy nhất cho RSK-006b. Mac, iPhone
   và Android chưa được kiểm chứng và không chặn nghiệm thu. Giữ nguyên
   kiểm tra tự động Chromium, Firefox và WebKit của RSK-006a.
@@ -109,25 +105,15 @@ Kết quả này gắn với commit đã nêu; release candidate có thay đổi
   `npm run test:package -- --registry` tại checkout cùng version.
 - [x] Cập nhật tiến độ, version/tag và link bằng chứng sau khi registry xác nhận.
 
-### 3. Tích hợp và ổn định prerelease
+### 3. Tích hợp và phát hành 0.2.0
 
-- [ ] Thử trong app consumer thực qua package/tarball đã xác minh, dùng public
-  entrypoint; ghi lỗi và giới hạn theo từng môi trường, không patch Strudel
-  trong `node_modules` của consumer.
-- [ ] Xử lý lỗi tìm được, cập nhật contract/docs/tests cùng nhau và chạy lại
-  kiểm tra cho từng candidate; không coi CI của `e70654b` là bằng chứng cho sửa đổi mới.
-- [ ] Hoàn tất kiểm chứng ở bước 1 trong phạm vi hỗ trợ đã công bố, hoặc ghi
-  rõ giới hạn còn lại và quyết định chấp nhận chúng trước khi chốt stable.
+- [x] Xác minh hai entrypoint từ ứng dụng độc lập, typecheck, build và playback.
+- [x] Ghi phạm vi hỗ trợ, kết quả thiết bị và giới hạn đã được chấp nhận.
+- [x] Đồng bộ version, lockfile, hướng dẫn nâng cấp và changelog.
+- [x] Kiểm thử tarball từ checkout sạch và rà 54 file, gồm README và CHANGELOG.
+- [x] Phát hành với tag `latest`, xác minh integrity và cài lại từ registry.
 
-### 4. Phát hành 0.2.0 stable
-
-- [ ] Chốt phạm vi hỗ trợ, migration notes và consumer changelog cho `0.2.0`.
-- [ ] Đổi version thành `0.2.0`, đồng bộ lockfile, commit và kiểm thử lại đúng
-  tarball stable từ checkout sạch, gồm việc rà README/file list lần cuối.
-- [ ] Publish artifact đã thử với tag `latest`; cài lại từ registry và đối chiếu
-  integrity, types, build, playback trên React 18/19.
-- [ ] Gắn tag Git `v0.2.0` tại commit nguồn sau khi registry/consumer xác nhận;
-  cập nhật release status và bằng chứng trong repository.
+Lần phát hành này chỉ áp dụng cho npm. Không tạo tag Git, push hay triển khai website.
 
 ## Những tính năng chưa nằm trong phạm vi 0.2.0 này
 

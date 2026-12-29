@@ -1,8 +1,9 @@
 # Kế hoạch phát hành npm
 
-Ngày 30/12/2026 (ICT) đã phát hành [0.2.0-rc.2](https://www.npmjs.com/package/react-strudel-kit/v/0.2.0-rc.2)
-với tag `next`. Tag `latest` vẫn là `0.1.1`. Xem [kế hoạch 0.2.0](release-0.2.0.md)
-và [kết quả kiểm tra registry](workflow/rsk-020/qa-rc.2.md#phát-hành-npm).
+Ngày 30/12/2026 (ICT), npm đã phát hành [0.2.0](https://www.npmjs.com/package/react-strudel-kit/v/0.2.0)
+với tag `latest`. Lệnh `npm install react-strudel-kit` cài bản chính thức.
+Tag `next` vẫn trỏ tới `0.2.0-rc.2`. Xem [kiểm tra sau phát hành](workflow/rsk-020/qa-0.2.0.md)
+và [hướng dẫn nâng cấp](usage.md#upgrade-from-011).
 
 Các mục hoàn thành của 0.1.x bên dưới là lịch sử phát hành; quy trình kiểm thử
 và đóng gói tiếp tục dùng cho candidate mới. Version `0.1.1` trong lệnh ví dụ
@@ -115,7 +116,7 @@ publish trong trình duyệt npm.
 
 ## Quy trình tái lập
 
-### Kiểm tra RC.2 trước khi phát hành
+### Lịch sử kiểm tra RC.2 trước khi phát hành
 
 Đây là quy trình đã thực hiện cho RC.2. Không phát hành lại cùng phiên bản.
 
@@ -137,7 +138,7 @@ Không dùng kết quả đó để kết luận tài khoản có quyền phát 
 ### Xác minh sau khi phát hành RC.2
 
 Đối chiếu `dist.integrity` với [SHA-512 của gói đã thử](workflow/rsk-020/qa-rc.2.md#ứng-viên).
-Kiểm tra `next` trỏ tới `0.2.0-rc.2` và `latest` vẫn là `0.1.1`.
+Tại thời điểm kiểm tra RC.2, `next` trỏ tới `0.2.0-rc.2` và `latest` vẫn là `0.1.1`.
 Nếu có sai khác, dừng và tìm nguyên nhân trước khi đổi tag.
 
 ```sh
@@ -186,8 +187,8 @@ commit, trạng thái tracked files và phiên bản toolchain. Thư mục artif
 Git ignore; CI upload artifact để tải về, không tự publish. Muốn tái lập đầy đủ,
 chạy từ commit sạch; `AGENTS.md` chưa tracked của người dùng không được đưa vào tarball.
 
-Các lệnh sau thuộc lần phát hành stable 0.1.1. Với RC.2, dùng
-[lệnh cho bản thử](#kiểm-tra-rc2-trước-khi-phát-hành) ở trên.
+Các lệnh sau thuộc lần phát hành stable 0.1.1. Xem [lịch sử RC.2](#lịch-sử-kiểm-tra-rc2-trước-khi-phát-hành)
+và [lệnh đã dùng cho 0.2.0](workflow/rsk-020/qa-0.2.0.md#xác-minh-trên-npm).
 
 ```sh
 npm whoami --registry=https://registry.npmjs.org

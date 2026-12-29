@@ -2,20 +2,14 @@
 
 > **Kế hoạch tiếp theo được ghi ở phần cập nhật bên dưới.** Các mục từ “Tên tạm” trở đi là tài liệu thiết kế ban đầu, giữ để tham khảo và không phản ánh đầy đủ trạng thái triển khai hiện tại. Xem [usage guide](usage.md) và [README](../README.md) để dùng API đang được hỗ trợ.
 
-## Cập nhật 2026-11-17: Package 0.2.0
+## Cập nhật 2026-12-30 · Package 0.2.0
 
-- [x] Commit `e70654b` đã có trên `main`: output master volume/ramp, audio state,
-  interruption counter/clock, output retirement và bounded sample preparation.
-- [x] Hosted CI của commit qua: lint/typecheck, 203 unit tests, tarball consumers
-  React 18/19 và 58 browser tests.
-- [ ] Hoàn tất rà soát contract, nghe thực tế, phiên chạy dài và browser/device checks.
-- [ ] Chuẩn bị candidate và phát hành prerelease qua tag `next` theo đề xuất;
-  npm hiện vẫn ở `latest: 0.1.1`.
-- [ ] Ổn định integration rồi kiểm thử/phát hành `0.2.0` stable.
+- [x] Hoàn tất output volume, audio state, phục hồi sau gián đoạn và chuẩn bị sample.
+- [x] Nghiệm thu theo phạm vi đã chốt với chủ dự án, gồm iPad và phiên 60 phút trên RC.1.
+- [x] Phát hành `0.2.0-rc.2` với `next`, sau đó phát hành `0.2.0` với `latest`.
+- [x] Kiểm tra lại integrity và cài từ registry trên React 18/19.
 
-Chi tiết phạm vi, bằng chứng và checklist nằm trong
-[kế hoạch và tiến độ 0.2.0](release-0.2.0.md). Source version hiện tại là
-`0.2.0-m0.1`; có code trên GitHub không có nghĩa npm đã cập nhật.
+Xem [báo cáo phát hành](workflow/rsk-020/qa-0.2.0.md) và [phạm vi 0.2.0](release-0.2.0.md).
 
 ## Điều chỉnh theo feedback 2026-11-04
 

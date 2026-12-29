@@ -1,5 +1,7 @@
 # React Strudel Kit 0.2.0-rc.2 · 30/12/2026
 
+> Sau RC.2, chủ dự án đã duyệt riêng [0.2.0 chính thức](qa-0.2.0.md) với tag `latest` và kết quả iPad, phiên 60 phút đã có. Các kết luận dưới đây thuộc thời điểm phát hành RC.2.
+
 **Đã phát hành RC.2 với tag `next`.** RSK-006a đạt
 trên cả ba engine. RSK-006b đóng theo xác nhận chung cho iPad trước khi
 đóng gói lại. Xem [giới hạn bằng chứng thiết bị](#thiết-bị-thật).

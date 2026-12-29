@@ -14,12 +14,14 @@ Ngày 29/12/2026, chủ dự án điều chỉnh riêng RSK-006b xuống **một
 
 - [x] Chọn một thiết bị thật để kiểm tra. Chủ dự án có iPad trên cùng mạng Wi-Fi.
 - [x] Ghi nhận xác nhận chung của chủ dự án cho [RC.2](../qa-rc.2.md#thiết-bị-thật) trên iPad. Đóng ticket theo xác nhận này.
-- [ ] Ghi iPadOS, trình duyệt, SHA và integrity của ứng viên. Ghi kết quả Play đầu, Stop, Update, âm ngân, reverb, ramp và click/pop. Thử khóa màn hình, đổi đầu ra âm thanh và phục hồi bằng thao tác mới trên cùng iPad.
+- [x] Ghi nhận người dùng đã thử trên iPad, gồm khóa/mở màn hình và đổi đầu ra âm thanh. Chủ dự án chấp nhận kết quả hiện có cho bản chính thức.
 - [x] Tách kết quả nghe khỏi kiểm thử tự động. Ghi phần chưa xác minh trong 009b và không suy rộng kết quả iPad sang nền tảng khác.
 
 Áp dụng các yêu cầu chung trong kế hoạch v1.
 
 ## Comments
+
+2026-12-30 · Đính chính cho [0.2.0](../qa-0.2.0.md). Chủ dự án xác nhận đã thử cả khóa/mở màn hình và đổi đầu ra trên iPad và duyệt dùng lại kết quả. Nhật ký cũ không tách từng thao tác hay phiên bản iPadOS. Các ghi chú theo từng RC bên dưới mô tả thông tin tại thời điểm ghi.
 
 2026-12-29 23:44 ICT · Chủ dự án trả lời “xác nhận” khi được đề nghị chốt kết quả iPad cho RC.2 tại `687de6f`. Không có kết quả riêng cho từng thao tác. Nhật ký máy chủ tạm không ghi nhận lượt tải từ thiết bị khác nên không thể đối chiếu độc lập phiên thử với gói đã phục vụ. Giữ mục chi tiết chưa đánh dấu. Đã đóng máy chủ và kiểm tra cổng không còn lắng nghe.
 

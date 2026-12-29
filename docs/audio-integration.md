@@ -1,6 +1,6 @@
 # Audio output and state integration
 
-See the [RC.2 report](workflow/rsk-020/qa-rc.2.md) for current verification
+See the [0.2.0 release report](workflow/rsk-020/qa-0.2.0.md) for current verification
 and the [upgrade guide](usage.md#upgrade-from-011) for application changes.
 
 ## Prototype history
