@@ -19,6 +19,13 @@ files. The adapter uses exports of the pinned `@strudel/web@1.3.0` runtime:
 `getSuperdoughAudioController`, `setSuperdoughAudioController`, `loadBuffer` and
 `samples`. A runtime upgrade must rerun the packaged-consumer contract tests.
 
+Some WebKit destinations report a positive current channel count and a zero
+maximum. Even assigning the current value throws. During synchronous controller
+construction only, the adapter shadows the destination's channelCount accessor
+to ignore Superdough's zero write. It restores the original property in a
+finally block. The native output, prototype and maxChannelCount are unchanged.
+Remove this workaround when the pinned runtime skips that assignment.
+
 Each start creates a new Superdough output generation in the existing realtime
 AudioContext. Stop stops scheduling, permanently mutes the old generation and
 disconnects its destination edge. Already-created voices may finish inaudibly;

@@ -17,10 +17,58 @@ async function setup() {
     }
     api.watchAudioContext(context as unknown as AudioContext)
     api.attachOutputRuntime(runtime as unknown as typeof import('@strudel/web'))
-    return { api, context, controllers }
+    return { api, context, controllers, runtime }
 }
 
 describe('owned output generations', () => {
+    it.each([1, 2])('preserves a fixed %i-channel destination when WebKit reports a zero maximum', async channels => {
+        const { api, context, runtime, controllers } = await setup()
+        const write = vi.fn(() => { throw new Error('Channel count cannot be changed') })
+        const prototype = Object.defineProperty({ maxChannelCount: 0 }, 'channelCount', { get: () => channels, set: write })
+        const destination = Object.create(prototype)
+        context.destination = destination
+        const create = runtime.getSuperdoughAudioController
+        runtime.getSuperdoughAudioController = () => {
+            destination.channelCount = destination.maxChannelCount
+            expect(destination.channelCount).toBe(channels)
+            return create()
+        }
+        api.beginOutputGeneration()
+        expect(write).not.toHaveBeenCalled()
+        expect(() => { destination.channelCount = 0 }).toThrow('cannot be changed')
+        api.retireOutputGeneration()
+        expect(controllers[0].output.destinationGain.disconnect).toHaveBeenCalledWith(destination)
+        api.beginOutputGeneration()
+        expect(controllers).toHaveLength(2)
+    })
+
+    it('restores a fixed destination after controller creation throws', async () => {
+        const { api, context, runtime } = await setup()
+        const destination = { maxChannelCount: 0, channelCount: 2 }
+        context.destination = destination
+        runtime.getSuperdoughAudioController = () => {
+            destination.channelCount = destination.maxChannelCount
+            throw new Error('setup failed')
+        }
+        expect(() => api.beginOutputGeneration()).toThrow('setup failed')
+        expect(destination.channelCount).toBe(2)
+        destination.channelCount = 1
+        expect(destination.channelCount).toBe(1)
+    })
+
+    it('keeps native channel selection on configurable outputs', async () => {
+        const { api, context, runtime } = await setup()
+        const destination = { maxChannelCount: 6, channelCount: 2 }
+        context.destination = destination
+        const create = runtime.getSuperdoughAudioController
+        runtime.getSuperdoughAudioController = () => {
+            destination.channelCount = destination.maxChannelCount
+            return create()
+        }
+        api.beginOutputGeneration()
+        expect(destination.channelCount).toBe(6)
+    })
+
     it('stores volume without initializing audio and rejects invalid controls', async () => {
         const api = await import('./audio-output')
         api.setMasterVolume(0)

@@ -35,12 +35,36 @@ export const getAudioClock = (): AudioClock | null => context
     ? { state: context.state, currentTimeSeconds: context.currentTime, interruptionCount: snapshot.interruptionCount } : null
 export function attachOutputRuntime(value: Runtime) { runtime = value }
 
+function createOutput(web: Runtime, destination: AudioDestinationNode) {
+    const create = () => web.getSuperdoughAudioController().output.destinationGain
+    if (destination.maxChannelCount !== 0 || !(destination.channelCount > 0)) return create()
+
+    // Superdough 1.3 assigns maxChannelCount unconditionally. Fixed WebKit
+    // destinations reject even a write of the current count. Ignore only its
+    // zero assignment on this node while the synchronous constructor runs.
+    const count = destination.channelCount
+    const own = Object.getOwnPropertyDescriptor(destination, 'channelCount')
+    Object.defineProperty(destination, 'channelCount', {
+        configurable: true,
+        get: () => count,
+        set: (value: number) => {
+            if (value !== 0) throw new RangeError('Audio destination has a fixed channel count')
+        },
+    })
+    try {
+        return create()
+    } finally {
+        if (own) Object.defineProperty(destination, 'channelCount', own)
+        else Reflect.deleteProperty(destination, 'channelCount')
+    }
+}
+
 /** Every generation gets a new exported Superdough controller. Retired gains never reopen. */
 export function beginOutputGeneration() {
     retireOutputGeneration()
     if (!runtime || !context) throw new Error('Audio runtime is not ready')
     runtime.setSuperdoughAudioController(undefined)
-    output = runtime.getSuperdoughAudioController().output.destinationGain
+    output = createOutput(runtime, context.destination)
     output.gain.setValueAtTime(snapshot.masterVolume, context.currentTime)
     ramp = undefined
 }

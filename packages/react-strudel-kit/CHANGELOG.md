@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-rc.2
+
+- Preserve the existing output channels on WebKit destinations that report
+  a maximum channel count of zero, allowing playback to start.
+
 ## 0.2.0-rc.1
 
 - Reuse audio setup for each context so repeated Play gestures do not keep
